@@ -571,31 +571,15 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
 Üsküdar, Ümraniye, Çekmeköy ve Kadıköy hattındaki mülklerinizle ilgileniyoruz.<br>
 0507 917 33 58 · <a href="https://www.armagankocabas.com">armagankocabas.com</a>
 <div class="legal">
-  Çizimleriniz yalnızca tarayıcınızda işlenir, sunucuya gönderilmez. Ziyaret sayısı için harici bir sayaç servisi (Abacus) kullanılır.
+  Çizimleriniz yalnızca tarayıcınızda işlenir, hiçbir veri sunucuya gönderilmez.
 </div>
 <div class="telif">
   <a href="https://www.armagankocabas.com" class="site">www.armagankocabas.com</a>
   <div>Armağan Kocabaş — İstanbul lüks konut uzmanı, RE/MAX Eksen</div>
   <div>&copy; <span id="yil"></span> Armağan Kocabaş. Tüm hakları saklıdır.</div>
-  <div id="ziyaret" hidden>Ziyaret sayısı: <b id="ziyaretN"></b></div>
 </div>
 </footer>
 <script>document.getElementById("yil").textContent=new Date().getFullYear();</script>
-<script>
-/* ziyaret sayacı: aynı tarayıcı günde bir kez sayılır; servis yanıt vermezse satır gizli kalır */
-(function(){
-  if(!/(^|\.)3dkatplan\.com$/.test(location.hostname)||!window.fetch)return;
-  var gun=new Date().toDateString(),sayildi=false;
-  try{sayildi=localStorage.getItem("kp_ziyaret")===gun;}catch(e){}
-  fetch("https://abacus.jasoncameron.dev/"+(sayildi?"get":"hit")+"/3dkatplan.com/ziyaret",{referrerPolicy:"no-referrer",credentials:"omit"})
-  .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
-    if(typeof d.value!=="number")return;
-    if(!sayildi)try{localStorage.setItem("kp_ziyaret",gun);}catch(e){}
-    document.getElementById("ziyaretN").textContent=d.value.toLocaleString("tr-TR");
-    document.getElementById("ziyaret").hidden=false;
-  }).catch(function(){});
-})();
-</script>
 
 <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
 <script src="https://unpkg.com/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
