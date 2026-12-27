@@ -75,9 +75,11 @@ button.ghost{background:transparent;color:var(--accent)}
 button.ghost:hover{background:var(--accent-soft)}
 button.ghost[aria-pressed=true]{background:var(--accent);color:#fff}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:13px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:16px}
-.akis{display:flex;list-style:none;margin:0 0 16px;padding:0;gap:4px;font-size:11.5px;color:var(--soft)}
-.akis li{flex:1;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.akis{display:flex;justify-content:space-between;border:0;max-height:none;overflow:visible;list-style:none;margin:0 0 16px;padding:0;gap:4px;font-size:11.5px;color:var(--soft)}
+.akis li{border:0;padding:0;font-size:inherit;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .akis b{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;
   border-radius:50%;background:var(--accent);color:#fff;font-size:10.5px;flex:none}
 .kat-blok{margin-bottom:18px}
@@ -86,7 +88,7 @@ button.mini{padding:5px 9px;font-size:12px;font-weight:400;background:transparen
   color:var(--soft);border:1px solid var(--line);min-height:0}
 button.mini:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .modes button{flex-direction:row;gap:6px;justify-content:center;min-height:44px;font-size:13.5px}
-.modes button b{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
+.modes button b{display:none;align-items:center;justify-content:center;width:18px;height:18px;
   border-radius:50%;background:var(--line);color:var(--soft);font-size:11px;font-weight:600;flex:none}
 .modes button[aria-pressed=true]{box-shadow:inset 0 -3px 0 rgba(0,0,0,0.18)}
 .modes button[aria-pressed=true] b{background:rgba(255,255,255,0.28);color:#fff}
@@ -155,7 +157,10 @@ li.on{font-weight:500}
 .view{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#F4F2ED;position:relative}
 #legend{margin-top:10px;background:var(--card);border:1px solid var(--line);
   border-radius:var(--r);padding:10px 13px;font-size:13px;line-height:1.55;
-  columns:2;column-gap:22px}
+  columns:220px;column-gap:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+#wrap3d{cursor:grab}
+.app>*,.stage>*,.views>*,.panel>*{min-width:0}
 #legend:empty{display:none}
 #legend div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   break-inside:avoid;-webkit-column-break-inside:avoid}
@@ -284,10 +289,11 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
     <div class="field"><label for="fsel">Eşya</label><select id="fsel"></select></div>
     <div class="bar">
       <button id="placeBtn">Plana yerleştir</button>
-      <button class="ghost" id="rotBtn">45° döndür</button>
+      <button class="ghost" id="rotBtn">Döndür</button>
     </div>
     <div class="bar" style="margin-top:8px">
       <button class="ghost" id="autoBtn">Seçili odayı döşe</button>
+      <button class="ghost" id="allFurnBtn">Tüm evi döşe</button>
     </div>
     <p class="hint" id="furnHint" style="margin-top:8px">Listeden eşyayı seç, "Plana yerleştir" de, sonra plana tıkla. Bir tane eklenir. Yenisini eklemek için tekrar bas.</p>
   </div>
@@ -296,6 +302,11 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
     <p class="hint"><b>Odayı taşımak için</b> içine basılı tutup sürükle.<br>
     <b>Ölçüsünü değiştirmek için</b> köşedeki noktayı sürükle.<br>
     Eşyalar da aynı şekilde sürüklenir.</p>
+    <div class="grid2" style="margin-top:12px">
+      <div><label for="ew">Seçili oda eni (m)</label><input id="ew" class="num" inputmode="decimal"></div>
+      <div><label for="ed">Seçili oda boyu (m)</label><input id="ed" class="num" inputmode="decimal"></div>
+    </div>
+    <div class="bar"><button id="sizeBtn">Ölçüyü uygula</button></div>
     <div class="bar" style="margin-top:10px">
       <button class="ghost" id="rotRoomBtn">Odayı 90° çevir</button>
       <button class="ghost" id="mirrorBtn">Aynala</button>
@@ -320,6 +331,10 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
   <p class="ok-box" id="okMsg" style="display:none"></p>
 
   <h2 class="sp">Plan görünümü</h2>
+  <div class="seg" role="group" aria-label="Duvar yüksekliği"><span>Duvar</span>
+    <button type="button" class="mini" id="whLow">Alçak</button><button type="button" class="mini" id="whMid">Orta</button><button type="button" class="mini" id="whFull">Tam</button></div>
+  <label class="chk" style="display:flex;margin-bottom:8px">
+    <input type="checkbox" id="furnChk" checked> Eşyaları 3D görselde göster</label>
   <label class="chk" style="display:flex;margin-bottom:8px">
     <input type="checkbox" id="areaChk" checked> Metrekareleri planda göster</label>
   <label class="chk" style="display:flex">
@@ -361,11 +376,11 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
     <div class="view" id="plan2d"><canvas id="c2d" tabindex="0"></canvas></div>
    </div>
    <div>
-    <p class="cap">Üç boyutlu görünüm — sürükleyerek döndür, tekerlekle yakınlaştır</p>
+    <p class="cap">Üç boyutlu görünüm — sürükleyerek döndür, tekerlekle ya da iki parmakla yakınlaştır</p>
     <div class="view" id="wrap3d"></div>
-    <div id="legend"></div>
    </div>
   </div>
+  <div id="legend"></div>
   <div class="cta">
     <button id="pngBtn">İlan görseli indir</button>
     <button id="pngBrandBtn" class="alt">Paylaşım görseli indir</button>
@@ -390,7 +405,7 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
       <button class="ghost" id="modelBtn">Model klasörünü seç</button>
       <button class="ghost" id="tourStart">Tanıtım turu</button>
     </div>
-    <p class="hint" id="modelInfo" style="margin-top:8px">Model yok — yer tutucu kütleler gösteriliyor.</p>
+    <p class="hint" id="modelInfo" style="margin-top:8px">Hazır eşyalar kullanılıyor. Kendi .glb modellerin varsa klasörünü seçebilirsin.</p>
   </details>
   <input type="file" id="fileIn" accept=".json" hidden>
   <input type="file" id="dirIn" webkitdirectory directory multiple hidden>
@@ -422,8 +437,8 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
 <li><b>Portföy adını yazın.</b> İndireceğiniz dosyalar bu adı taşır, on portföy sonra karıştırmazsınız.</li>
 <li><b>Odayı ekleyin.</b> Oda adını ve tipini seçin, en ve boy ölçüsünü yazın, "Ölçüyle oda ekle" deyin. Oda tam o ölçüde eklenir ve araç kendiliğinden "Düzenle" moduna geçer. L şeklinde salonlar için "Köşe köşe çiz" bölümünü, köşesinde balkon olan odalar için "Köşesinden parça çıkar" aracını kullanın.</li>
 <li><b>Yerine taşıyın.</b> Odanın içine basılı tutup sürükleyin. Komşu bir odanın kenarına yaklaştığınızda kendiliğinden yapışır, aralarında boşluk kalmaz. Ölçüsünü değiştirmek isterseniz köşedeki noktayı sürükleyin. Odayı çevirmek için "Odayı 90° çevir" düğmesini kullanın.</li>
-<li><b>Kapı ve pencereleri koyun.</b> "Eşya" moduna geçin, listeden kapıyı seçin, "Plana yerleştir" deyin ve duvarın üstüne tıklayın. Her seferinde bir tane eklenir. Kapı duvarda gerçek boşluk açar; "45° döndür" ile açılım yönünü ayarlarsınız.</li>
-<li><b>Mobilyaları yerleştirin.</b> Aynı modda tek tek ekleyebilir, ya da odayı seçip "Seçili odayı döşe" diyerek oda tipine uygun standart eşyaların otomatik yerleşmesini sağlayabilirsiniz.</li>
+<li><b>Kapı ve pencereleri koyun.</b> "Eşya" moduna geçin, listeden kapıyı seçin, "Plana yerleştir" deyin ve duvarın üstüne tıklayın. Her seferinde bir tane eklenir. Kapı duvarda gerçek boşluk açar; kapı en yakın duvara kendiliğinden oturur, "Döndür" ile açılım yönünü değiştirirsiniz. Kapısız geçişler için "Açık geçiş", balkon için "Balkon kapısı" seçin.</li>
+<li><b>Mobilyaları yerleştirin.</b> Aynı modda tek tek ekleyebilir, ya da odayı seçip "Seçili odayı döşe" ya da "Tüm evi döşe" diyerek eşyaların duvarlara, kapılara ve pencerelere göre otomatik yerleşmesini sağlayabilirsiniz.</li>
 <li><b>Dubleks ise üst katı açın.</b> "Kat ekle" deyin. Üst kattayken alt kat soluk çizgiyle rehber olarak görünür, hizalamayı ona göre yaparsınız.</li>
 <li><b>Görünümü ayarlayın.</b> Ölçüleriniz tam tutmuyorsa "Metrekareleri planda göster" seçeneğini kapatın; planda yalnızca oda isimleri kalır. Plan tekdüze göründüyse "Her oda farklı renk" seçeneğini işaretleyin.</li>
 <li><b>Görseli indirin.</b> "İlan görseli indir" 1600 × 1200 yatay görsel üretir; marka, telefon ve site adresi içermez, ilan portallarına bu sürüm yüklenir. "Paylaşım görseli indir" 1080 × 1350 dikey görsel üretir; oda listesi ve isteğe bağlı künyenizle birlikte, sosyal medya ve WhatsApp için.</li>
@@ -470,6 +485,7 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
 <dt>Odayı 90° çevir</dt><dd>Seçili odayı kendi merkezinde döndürür. 4,20 × 5,00 olan oda 5,00 × 4,20 olur. Metrekare değişmez. Önce odaya tıklayıp seçmen gerekir.</dd>
 <dt>Aynala</dt><dd>Seçili odayı yatay eksende ters çevirir. L şeklinde bir oda çizdin ama çıkıntı ters taraftaysa, baştan çizmek yerine aynalarsın.</dd>
 <dt>Köşesinden parça çıkar</dt><dd>Dikdörtgen bir odanın istediğin köşesinden parça çıkarır ve odayı L şekline çevirir. Kare bir salonun sağ üst köşesinde balkon varsa: salonu normal dikdörtgen olarak ekle, sonra bu araçla balkonun oturacağı köşeyi çıkar, ardından balkonu ayrı bir oda olarak o boşluğa ekle. Köşe köşe çizmeye gerek kalmaz. Metrekare otomatik güncellenir.</dd>
+<dt>Ölçüyü uygula</dt><dd>Seçili odanın enini ve boyunu yazarak değiştirir. Santimetre hassasiyetindedir: 4,23 yazarsanız oda 4,23 olur.</dd>
 <dt>Tipini değiştir</dt><dd>Seçili odanın tipini, o an seçili olan oda tipiyle değiştirir. Yanlış tip seçtiysen odayı silmene gerek yok: üstteki listeden doğru tipi seç, odaya tıkla, bu düğmeye bas. Rengi, zemin dokusu ve otomatik döşemesi yeni tipe göre olur.</dd>
 </dl>
 
@@ -478,7 +494,8 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
 <dt>Eşya listesi</dt><dd>Yerleştirilecek eşyayı seçersin. Kapı, pencere ve merdiven de bu listededir. Listeden yeni bir eşya seçtiğinde yerleştirme kendiliğinden hazır duruma geçer.</dd>
 <dt>Kapı ve pencere duvarı deler</dt><dd>Duvara kapı veya pencere koyduğunda araç o duvarda gerçek bir boşluk açar. Bu yüzden hol ve koridorlar kapalı kutu gibi durmaz, kapı koyduğun odalara açılır. Pencerenin boşluğuna saydam bir panel gelir. Komşu iki odanın paylaştığı duvar da tek kez çizilir, üst üste iki duvar oluşmaz.</dd>
 <dt>Plana yerleştir</dt><dd>Bu düğmeye bastıktan sonra plan üzerinde tıkladığın yere <b>bir tane</b> eşya konur ve yerleştirme kapanır. Böylece her tıklamada yeni eşya üremez. İkinci bir tane koymak için düğmeye tekrar basarsın. Yerleştirme kapalıyken plana tıklamak var olan eşyaları seçer ve taşır.</dd>
-<dt>45° döndür</dt><dd>Seçili eşyayı kırk beşer derece çevirir. Kapının açılım yayını doğru tarafa çevirmek için kullanılır.</dd>
+<dt>Döndür</dt><dd>Seçili eşyayı kırk beşer derece çevirir. Kapı seçiliyse her basışta dört açılım yönü arasında geçer.</dd>
+<dt>Tüm evi döşe</dt><dd>Bütün odaları tek seferde döşer. Odalardaki eski eşyaların yerine geçer; kapı, pencere ve merdivene dokunmaz. Beğenmezseniz "Geri al" ile dönersiniz.</dd>
 <dt>Seçili odayı döşe</dt><dd>Odayı seçip basarsın, araç o odanın tipine uygun standart eşyaları kendi yerleştirir. Yatak odasına yatak ve gardırop, salona koltuk takımı ve TV ünitesi gelir. Beğenmediğini sürükler veya silersin.</dd>
 </dl>
 
@@ -504,9 +521,9 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
 <h3>Görünüm ve indirme</h3>
 <dl>
 <dt>Plan (üstten görünüm)</dt><dd>Soldaki iki boyutlu çizim alanı. Odaları burada çizer, taşır, eşyaları buraya yerleştirirsin.</dd>
-<dt>Duvar yüksekliği</dt><dd>Üç boyutlu görünümde duvarlar bilerek alçak çizilir, yoksa odaların içi görünmez. Bu yüzden kapı, gardırop ve duşakabin gibi yüksek eşyalar da duvar yüksekliğine sıkıştırılır. Gerçek yükseklikleri değişmez, sadece görünümde kısaltılır.</dd>
-<dt>Üç boyutlu görünüm</dt><dd>Sağdaki alan. Sürükleyerek döndürür, tekerlekle yakınlaştırırsın. Altındaki numaralı liste, plandaki numaraların hangi oda olduğunu gösterir.</dd>
-<dt>Üstten görünüm / İzometrik görünüm</dt><dd>Üç boyutlu görünümün açısını değiştirir. Üstten görünümde kamera tam tepeye geçer, odalar gerçek oranlarında görünür. İndirdiğin görsel hangi görünümdeysen ona göre çıkar.</dd>
+<dt>Duvar yüksekliği</dt><dd>Alçak, orta ya da tam seçin. Alçak duvarda odaların içi daha rahat görünür, tam yükseklik eve en yakın görünümü verir. Duvardan yüksek eşyalar görünümde duvar boyuna indirilir.</dd>
+<dt>Üç boyutlu görünüm</dt><dd>Sürükleyerek döndürür, tekerlekle ya da iki parmakla yakınlaştırırsınız. Döndürmeyi bıraktığınızda gölgeler birkaç saniye içinde yumuşar. Dubleks dairelerde katlar yan yana ya da arka arkaya gösterilir. Alttaki numaralı liste, numaraların hangi oda olduğunu gösterir.</dd>
+<dt>Üstten görünüm / Eğik görünüm</dt><dd>Kamerayı tam tepeye alır, odalar gerçek oranlarında görünür. İndirdiğiniz görsel hangi görünümdeyseniz ona göre çıkar.</dd>
 <dt>Tüm katları göster</dt><dd>İşaretliyse bütün katlar üst üste görünür. Kaldırırsan sadece üstünde çalıştığın kat gösterilir.</dd>
 <dt>İlan görseli indir (yatay)</dt><dd>1600 × 1200 yatay görsel. Sadece plan; başlık, oda listesi, marka, telefon ve site adresi yoktur. Oda isimleri ve metrekareler planın üstüne yazılır. İlan portalları görsellerde iletişim bilgisi ve filigran istemediği için Sahibinden, Hepsiemlak ve benzeri sitelere bu sürümü yükle.</dd>
 <dt>Paylaşım görseli indir</dt><dd>1080 × 1350 dikey görsel. Oda listesi, toplam metrekare, künyen ve logon dahildir. WhatsApp, Instagram ve basılı broşür için.</dd>
@@ -515,11 +532,11 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
 <h3>Kaydetme ve diğerleri</h3>
 <dl>
 <dt>Projeyi kaydet</dt><dd>Çalışmanı bilgisayarına bir .json dosyası olarak indirir. Bu görsel değil, çalışma dosyasıdır: odaların koordinatları, eşya yerleri ve kat bilgileri içindedir. Portföy başına bir dosya tutarsan kendi arşivin oluşur.</dd>
-<dt>Proje aç</dt><dd>Daha önce kaydettiğin .json dosyasını geri yükler. Plan aynen geri gelir, üstünde değişiklik yapıp yeni görsel indirebilirsin. Tarayıcı kapanınca çalışman kaybolduğu için tek yedekleme yöntemi budur.</dd>
+<dt>Proje aç</dt><dd>Daha önce kaydettiğiniz .json dosyasını geri yükler. Son çalışmanız bu tarayıcıda otomatik saklanır; yine de her portföy için bir dosya kaydedin, çünkü tarayıcı verisi silinirse ya da başka cihaza geçerseniz elinizde yalnız dosya kalır.</dd>
 <dt>Geri al</dt><dd>Son yaptığın işlemi geri alır. Yanlışlıkla oda sildiğinde, kötü sürüklediğinde veya otomatik döşemeyi beğenmediğinde kullanılır. Son yirmi beş işlemi tutar.</dd>
 <dt>Örnek dubleks</dt><dd>Bahçeli iki katlı örnek bir daire yükler. Aracı denemek ve nasıl göründüğünü anlamak için.</dd>
 <dt>Temizle</dt><dd>Tüm katları, odaları ve eşyaları siler. Onay sorar.</dd>
-<dt>Model klasörünü seç</dt><dd>Kendi bilgisayarındaki üç boyutlu mobilya modellerini yükler. Model yoksa eşyalar doğru ölçüde sade kütleler olarak görünür.</dd>
+<dt>Model klasörünü seç</dt><dd>Araçta hazır mobilyalar vardır, bir şey yüklemeniz gerekmez. Kendi .glb modelleriniz varsa klasörünü seçerek hazır eşyaların yerine kullanabilirsiniz.</dd>
 </dl>
 
 </details>
@@ -585,6 +602,8 @@ var TYPES={
 var CATALOG=[
  {k:"kapi",l:"Kapı",w:0.9,d:0.12,h:2.1,e:0,c:0x8A7051},
  {k:"pencere",l:"Pencere",w:1.4,d:0.12,h:1.2,e:0.9,c:0xBBD3DC},
+ {k:"balkon-kapisi",l:"Balkon kapısı (cam sürme)",w:1.8,d:0.12,h:2.1,e:0,c:0xBBD3DC},
+ {k:"gecis",l:"Açık geçiş (kapısız boşluk)",w:1.2,d:0.12,h:2.1,e:0,c:0xBBD3DC},
  {k:"merdiven",l:"Merdiven",w:1.1,d:3.0,h:2.7,e:0,c:0xAFA79A},
  {k:"koltuk-takimi",l:"Koltuk takımı",w:2.4,d:1.7,h:0.8,c:0x8C8578},
  {k:"tekli-koltuk",l:"Tekli koltuk",w:0.9,d:0.9,h:0.8,c:0x8C8578},
@@ -597,6 +616,11 @@ var CATALOG=[
  {k:"komodin",l:"Komodin",w:0.5,d:0.4,h:0.55,c:0xA98F6F},
  {k:"calisma-masasi",l:"Çalışma masası",w:1.4,d:0.7,h:0.75,c:0xA98F6F},
  {k:"yemek-masasi",l:"Yemek masası",w:1.6,d:0.9,h:0.75,c:0xA98F6F},
+ {k:"yemek-takimi",l:"Yemek masası + 6 sandalye",w:2.0,d:1.6,h:0.75,c:0xA98F6F},
+ {k:"kitaplik",l:"Kitaplık",w:1.0,d:0.32,h:2.0,c:0xA98F6F},
+ {k:"hali",l:"Halı",w:2.4,d:1.7,h:0.02,c:0xD9D1C3},
+ {k:"bitki",l:"Saksı bitkisi",w:0.5,d:0.5,h:1.2,c:0x55793F},
+ {k:"camasir-makinesi",l:"Çamaşır makinesi",w:0.6,d:0.6,h:0.85,c:0xF4F2EE},
  {k:"sandalye",l:"Sandalye",w:0.45,d:0.45,h:0.9,c:0x9A9384},
  {k:"mutfak-tezgahi",l:"Mutfak tezgahı",w:2.4,d:0.6,h:0.9,c:0xC2BDB2},
  {k:"mutfak-adasi",l:"Mutfak adası",w:1.6,d:0.9,h:0.9,c:0xC2BDB2},
@@ -613,26 +637,9 @@ var CATALOG=[
  {k:"cit",l:"Çit",w:2.0,d:0.1,h:1.0,c:0x8A7A62},
  {k:"araba",l:"Araba",w:1.8,d:4.4,h:1.5,c:0x7A8A93}
 ];
-var AUTO={
- salon:["koltuk-takimi","sehpa","tv-unitesi"],
- yatak:["cift-yatak","gardirop","komodin"],
- mutfak:["mutfak-tezgahi","buzdolabi","yemek-masasi"],
- banyo:["klozet","lavabo","dusakabin"],
- balkon:["balkon-masasi","balkon-sandalye"],
- bahce:["agac","agac"],
- kiler:[],
- giyinme:["gardirop"],
- calisma:["calisma-masasi","sandalye"],
- ebeveyn:["cift-yatak","gardirop","komodin"],
- cocuk:["tek-yatak","gardirop","calisma-masasi"],
- oturma:["koltuk-takimi","sehpa","tv-unitesi"],
- teras:["balkon-masasi","balkon-sandalye"],
- camasir:[],
- hol:[]
-};
 var FONT_UI="'IBM Plex Sans', system-ui, sans-serif";
 var FONT_MONO="'IBM Plex Mono', ui-monospace, monospace";
-var MODEL_DIR="models/", WALL_H=1.05, TH=0.1, SNAP=0.1, FLOOR_H=3.0;
+var MODEL_DIR="models/", WALL_H=1.7, SNAP=0.1;
 
 var PALETTE=["#E2D6BE","#C9DCCE","#D6CFE6","#E8D3C8","#C8D9E8",
   "#E0DCC2","#DCC9D6","#C6E0D8","#EADAC2","#D2DCC4","#D8CFC0","#C4D6DE"];
@@ -775,11 +782,12 @@ function draw2d(){
       g2.beginPath();g2.arc(s2.x,s2.y,5,0,7);g2.fillStyle="#FBFAF7";g2.fill();
       g2.strokeStyle="#1F4E5F";g2.lineWidth=2;g2.stroke();});
   });
-  I().forEach(function(it,i){
+  I().map(function(it,i){return[it,i];}).sort(function(a,b){return (b[0].k==="hali")-(a[0].k==="hali");}).forEach(function(z){
+    var it=z[0],i=z[1];
     var cat=byKey(it.k),sc=W2S({x:it.x,y:it.y});
     var on=(selKind==="item"&&sel===i);
     var W3=cat.w*V.s, D3=cat.d*V.s;
-    g2.save();g2.translate(sc.x,sc.y);g2.rotate(it.r);
+    g2.save();g2.translate(sc.x,sc.y);g2.rotate(it.r);if(it.m)g2.scale(-1,1);
 
     if(it.k==="kapi"){
       /* duvarda boşluk */
@@ -796,7 +804,11 @@ function draw2d(){
       g2.beginPath();g2.moveTo(-W3/2,-4);g2.lineTo(-W3/2,4);
       g2.moveTo(W3/2,-4);g2.lineTo(W3/2,4);g2.stroke();
 
-    }else if(it.k==="pencere"){
+    }else if(it.k==="gecis"){
+      g2.fillStyle="#F4F2ED";g2.fillRect(-W3/2,-4,W3,8);
+      g2.strokeStyle=on?"#1F4E5F":"#8F8B81";g2.lineWidth=on?2.5:1.4;g2.setLineDash([4,3]);
+      g2.strokeRect(-W3/2,-4,W3,8);g2.setLineDash([]);
+    }else if(isOpen(it.k)){
       g2.fillStyle="#F4F2ED";
       g2.fillRect(-W3/2,-5,W3,10);
       g2.strokeStyle=on?"#1F4E5F":"#3C3A34";
@@ -809,11 +821,9 @@ function draw2d(){
       g2.stroke();
 
     }else{
-      g2.fillStyle="rgba(60,58,52,0.45)";
-      g2.fillRect(-W3/2,-D3/2,W3,D3);
-      g2.strokeStyle=on?"#1F4E5F":"#3C3A34";
-      g2.lineWidth=on?3:1.5;
-      g2.strokeRect(-W3/2,-D3/2,W3,D3);
+      var sp=sprite(it.k),pd=.05*V.s;
+      if(sp)g2.drawImage(sp,-W3/2-pd,-D3/2-pd,W3+pd*2,D3+pd*2);
+      if(on||!sp){g2.strokeStyle=on?"#1F4E5F":"#3C3A34";g2.lineWidth=on?2.5:1.2;g2.strokeRect(-W3/2-1,-D3/2-1,W3+2,D3+2);}
     }
     g2.restore();
   });
@@ -827,7 +837,7 @@ function draw2d(){
         if(g2.measureText(rm.n).width<=avail)break; fs--; }while(fs>=9);
     if(g2.measureText(rm.n).width>avail)return;
     var nw=g2.measureText(rm.n).width;
-    var as=fs-1, at=area(rm.p).toFixed(1)+" m²", aw=0;
+    var as=fs-1, at=tr1(area(rm.p))+" m²", aw=0;
     g2.font="400 "+as+"px "+FONT_MONO;
     var showA=showArea&&(spot.r*2*V.s>54)&&fs>=11&&g2.measureText(at).width<=avail;
     if(showA)aw=g2.measureText(at).width;
@@ -875,20 +885,21 @@ c2.addEventListener("pointerdown",function(e){
     }
   }
   var its=I();
-  for(var k=its.length-1;k>=0;k--){
+  if(!placeArmed)for(var kz=its.length*2-1;kz>=0;kz--){
+    var k=kz%its.length;if((its[k].k==="hali")!==(kz<its.length))continue;
     var cat=byKey(its[k].k),d=its[k],dx=w.x-d.x,dy=w.y-d.y;
     var ca=Math.cos(-d.r),sa=Math.sin(-d.r),lx=dx*ca-dy*sa,ly=dx*sa+dy*ca;
-    if(Math.abs(lx)<cat.w/2&&Math.abs(ly)<cat.d/2){
+    if(Math.abs(lx)<Math.max(cat.w/2,9/V.s)&&Math.abs(ly)<Math.max(cat.d/2,(isOpen(its[k].k)?12:9)/V.s)){
       pushUndo();sel=k;selKind="item";dragT="item";dragI=k;renderLists();draw2d();return;}}
   if(mode==="furn"&&placeArmed){
     pushUndo();
     var kk=document.getElementById("fsel").value;
-    its.push({k:kk,x:snap(w.x),y:snap(w.y),r:0});
+    var nit={k:kk,x:0,y:0,r:0};settle(nit,w,true);its.push(nit);
     sel=its.length-1;selKind="item";
     placeArmed=false; armUI();
     var ok=document.getElementById("okMsg");
     if(ok){ok.style.display="block";
-      ok.textContent=byKey(kk).l+" yerleştirildi. Sürükleyerek taşıyabilir, \u002245° döndür\u0022 ile çevirebilirsiniz.";}
+      ok.textContent=byKey(kk).l+" yerleştirildi. Sürükleyerek taşıyabilir, \u0022Döndür\u0022 ile yönünü değiştirebilirsiniz.";}
     renderLists();build3d();fit2d();return;}
   var rs2=R();
   for(var m=rs2.length-1;m>=0;m--)if(inPoly(w,rs2[m].p)){
@@ -900,316 +911,597 @@ c2.addEventListener("pointermove",function(e){
   if(dragT==="vert")R()[dragI].p[dragV]={x:snap(w.x),y:snap(w.y)};
   else if(dragT==="room"){
     var dx=snap(w.x-dragStart.x), dy=snap(w.y-dragStart.y);
-    var moved=dragOrig.map(function(q){return{x:snap(q.x+dx),y:snap(q.y+dy)};});
+    var moved=dragOrig.map(function(q){return{x:r2(q.x+dx),y:r2(q.y+dy)};});
     var adj=magnet(moved,dragI);
-    R()[dragI].p=moved.map(function(q){return{x:snap(q.x+adj.x),y:snap(q.y+adj.y)};});
+    R()[dragI].p=moved.map(function(q){return{x:r2(q.x+adj.x),y:r2(q.y+adj.y)};});
   }
-  else{I()[dragI].x=snap(w.x);I()[dragI].y=snap(w.y);}
+  else settle(I()[dragI],w,false);
   draw2d();e.preventDefault();
 },{passive:false});
 window.addEventListener("pointerup",function(){if(dragT){dragT=null;renderLists();build3d();fit2d();}});
 
-/* ---------- zemin dokuları ---------- */
+/* ---------- kapı / pencere / geçiş yardımcıları ---------- */
+var OPEN={kapi:1,pencere:1,"balkon-kapisi":1,gecis:1};
+function isOpen(k){return !!OPEN[k];}
+function r2(v){return Math.round(v*100)/100;}
+function tr1(v){return v.toFixed(1).replace(".",",");}
+
+/* ---------- malzeme ve dokular ---------- */
+var seedV=7;function rnd(){seedV=(seedV*16807)%2147483647;return seedV/2147483647;}
 var TEXCACHE={};
 function mkTex(kind){
   if(TEXCACHE[kind])return TEXCACHE[kind];
-  var S=512,c=document.createElement("canvas");c.width=S;c.height=S;
-  var g=c.getContext("2d");
+  var S=1024,c=document.createElement("canvas");c.width=S;c.height=S;
+  var g=c.getContext("2d"),i,j,k,size=2;
   if(kind==="wood"){
-    g.fillStyle="#C9A87C";g.fillRect(0,0,S,S);
-    var pw=S/4;
-    for(var i=0;i<4;i++){
-      var off=(i%2)*pw/2;
-      for(var j=-1;j<5;j++){
-        var y=j*pw*2+off, hgt=pw*2-3;
-        var v=200+Math.floor(Math.random()*38);
-        g.fillStyle="rgb("+v+","+Math.floor(v*0.82)+","+Math.floor(v*0.60)+")";
-        g.fillRect(i*pw+1.5,y,pw-3,hgt);
-        g.strokeStyle="rgba(120,88,54,0.20)";g.lineWidth=1;
-        for(var k=0;k<5;k++){
-          var gy=y+Math.random()*hgt;
-          g.beginPath();g.moveTo(i*pw+3,gy);
-          g.bezierCurveTo(i*pw+pw*0.3,gy+2,i*pw+pw*0.6,gy-2,i*pw+pw-3,gy);
-          g.stroke();
-        }
+    size=2.4;var rows=14,h=S/rows;
+    for(i=0;i<rows;i++){
+      var off=rnd()*S,cuts=2;
+      for(j=0;j<cuts;j++){
+        var x0=(off+j*S/cuts)%S,w=S/cuts,l=rnd();
+        var R0=176+l*30,G0=138+l*27,B0=98+l*23;
+        [x0,x0-S].forEach(function(x){
+          g.save();g.beginPath();g.rect(x,i*h,w,h);g.clip();
+          g.fillStyle="rgb("+(R0|0)+","+(G0|0)+","+(B0|0)+")";g.fillRect(x,i*h,w,h);
+          var sv=seedV;seedV=1000+i*97+j*31;
+          for(k=0;k<26;k++){
+            var yy=i*h+rnd()*h,am=rnd()*5;
+            g.strokeStyle=rnd()>.45?"rgba(96,62,34,"+(.05+rnd()*.11)+")":"rgba(255,232,200,"+(.05+rnd()*.10)+")";
+            g.lineWidth=.6+rnd()*2.2;g.beginPath();g.moveTo(x,yy);
+            g.bezierCurveTo(x+w*.3,yy+am,x+w*.6,yy-am,x+w,yy+am*.4);g.stroke();}
+          seedV=sv;
+          g.fillStyle="rgba(62,38,20,.42)";g.fillRect(x,i*h,1.6,h);
+          g.restore();});
       }
+      g.fillStyle="rgba(62,38,20,.36)";g.fillRect(0,i*h,S,1.5);
     }
-  }else if(kind==="tile"){
-    g.fillStyle="#D9D6CE";g.fillRect(0,0,S,S);
-    var t=S/4;
-    for(var a=0;a<4;a++)for(var b=0;b<4;b++){
-      var w=228+Math.floor(Math.random()*18);
-      g.fillStyle="rgb("+w+","+(w-3)+","+(w-10)+")";
-      g.fillRect(a*t+2,b*t+2,t-4,t-4);
+  }else if(kind==="tile"||kind==="bath"||kind==="stone"){
+    size=kind==="bath"?1.2:2.4;
+    var nx=kind==="bath"?2:4,ny=kind==="bath"?4:4;
+    var base=kind==="tile"?[203,197,186]:kind==="bath"?[176,186,188]:[176,170,160];
+    var tw=S/nx,tt=S/ny;
+    for(i=0;i<nx;i++)for(j=0;j<ny;j++){
+      var d=(rnd()-.5)*12;
+      g.fillStyle="rgb("+base.map(function(v){return (v+d)|0;}).join(",")+")";
+      g.fillRect(i*tw,j*tt,tw,tt);
+      g.save();g.beginPath();g.rect(i*tw,j*tt,tw,tt);g.clip();
+      for(k=0;k<5;k++){g.strokeStyle="rgba(110,105,98,"+(.04+rnd()*.07)+")";g.lineWidth=1+rnd()*5;
+        g.beginPath();var sx=i*tw+rnd()*tw,sy=j*tt;g.moveTo(sx,sy);
+        g.bezierCurveTo(sx+rnd()*120-60,sy+tt*.3,sx+rnd()*200-100,sy+tt*.6,sx+rnd()*240-120,sy+tt);g.stroke();}
+      g.restore();
+      g.strokeStyle="rgba(120,116,108,.55)";g.lineWidth=3;g.strokeRect(i*tw,j*tt,tw,tt);
     }
-  }else{
-    g.fillStyle="#8FAE72";g.fillRect(0,0,S,S);
-    for(var n=0;n<2600;n++){
-      var gv=110+Math.floor(Math.random()*70);
-      g.fillStyle="rgba("+Math.floor(gv*0.72)+","+gv+","+Math.floor(gv*0.55)+",0.55)";
-      g.fillRect(Math.random()*S,Math.random()*S,2,4);
-    }
+  }else if(kind==="grass"){
+    size=3;g.fillStyle="#6F8F4E";g.fillRect(0,0,S,S);
+    for(i=0;i<26000;i++){var v=rnd();
+      g.fillStyle="rgba("+((70+v*70)|0)+","+((104+v*66)|0)+","+((44+v*46)|0)+",.5)";
+      g.fillRect(rnd()*S,rnd()*S,1.6,3+rnd()*5);}
+  }else if(kind==="fabric"){
+    size=.5;g.fillStyle="#fff";g.fillRect(0,0,S,S);
+    for(i=0;i<S;i+=8)for(j=0;j<S;j+=8){var f=232+rnd()*23|0;
+      g.fillStyle="rgb("+f+","+f+","+f+")";g.fillRect(i,j,((i+j)/8)%2?8:7,((i+j)/8)%2?7:8);}
+  }else if(kind==="rug"){
+    size=0;g.fillStyle="#D9D1C3";g.fillRect(0,0,S,S);
+    g.strokeStyle="#8E9AA0";g.lineWidth=16;g.strokeRect(46,46,S-92,S-92);
+    g.strokeStyle="#B9A78C";g.lineWidth=6;g.strokeRect(80,80,S-160,S-160);
+    g.save();g.beginPath();g.rect(96,96,S-192,S-192);g.clip();
+    g.strokeStyle="rgba(120,132,138,.55)";g.lineWidth=7;
+    for(i=-S;i<S*2;i+=118){g.beginPath();g.moveTo(i,0);g.lineTo(i+S,S);g.stroke();
+      g.beginPath();g.moveTo(i,S);g.lineTo(i+S,0);g.stroke();}
+    g.restore();
+    for(i=0;i<16000;i++){g.fillStyle="rgba("+(rnd()>.5?"255,255,255":"70,60,50")+",.07)";g.fillRect(rnd()*S,rnd()*S,3,3);}
   }
-  var tx=new THREE.CanvasTexture(c);
-  tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(0.5,0.5);tx.anisotropy=8;
+  var tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;
+  tx.wrapS=tx.wrapT=THREE.RepeatWrapping;if(size)tx.repeat.set(1/size,1/size);tx.anisotropy=8;
   TEXCACHE[kind]=tx;return tx;
 }
-var TEXOF={salon:"wood",yatak:"wood",hol:"wood",mutfak:"tile",banyo:"tile",balkon:"tile",bahce:"grass",kiler:"tile",giyinme:"wood",calisma:"wood",ebeveyn:"wood",cocuk:"wood",oturma:"wood",teras:"tile",camasir:"tile"};
-
-/* ---------- 3D ---------- */
-var wrap=document.getElementById("wrap3d"),scene,cam,ortho,activeCam,ren,grp;
-var topView=false,planW=12,planD=10,sceneR=8;
-function fitDist(r,aspect){
-  var fov=38*Math.PI/180;
-  var dV=r/Math.sin(fov/2);
-  var fovH=2*Math.atan(Math.tan(fov/2)*aspect);
-  var dH=r/Math.sin(fovH/2);
-  return Math.max(dV,dH)*1.04;
+var TEXOF={salon:"wood",yatak:"wood",hol:"wood",mutfak:"tile",banyo:"bath",balkon:"stone",bahce:"grass",kiler:"tile",giyinme:"wood",calisma:"wood",ebeveyn:"wood",cocuk:"wood",oturma:"wood",teras:"stone",camasir:"bath"};
+var MATS={};
+function M(name){
+  if(MATS[name])return MATS[name];
+  var D={wall:[0xF1EEE8,.92],cap:[0x3B3E41,.85],white:[0xF4F2EE,.5],cer:[0xFAFAF8,.22],
+    oak:[0xB98D5E,.6],walnut:[0x7A5638,.55],dark:[0x2A2B2D,.45],steel:[0xB4B8BA,.32],chrome:[0xD5D9DB,.2],
+    sofa:[0xB9B2A6,.95,"fabric"],sofa2:[0xA59D90,.95,"fabric"],blue:[0x5F7C8C,.95,"fabric"],
+    linen:[0xF3F0EA,.95,"fabric"],throwm:[0x8A9BA3,.95,"fabric"],terra:[0xC08663,.95,"fabric"],
+    counter:[0xE9E6E0,.3],cab:[0xD8D3C9,.6],leaf:[0x55793F,.8],leaf2:[0x6E9150,.8],bark:[0x75573C,.9],
+    pot:[0xE4DED3,.7],soil:[0x4A3827,1],car:[0x51677A,.3],tyre:[0x222222,.9],book1:[0xA2543F,.8],book2:[0x3E6072,.8],
+    water:[0xCFE3E8,.1],fence:[0x9B7C57,.85],stair:[0xC9A77E,.6],screen:[0x121417,.18],shade:[0xF7E7C6,.8]}[name];
+  var m;
+  if(name==="glass")m=new THREE.MeshStandardMaterial({color:0xBFDCE6,transparent:true,opacity:.34,roughness:.08,depthWrite:false,side:THREE.DoubleSide});
+  else if(name==="rug")m=new THREE.MeshStandardMaterial({map:mkTex("rug"),roughness:1});
+  else{m=new THREE.MeshStandardMaterial({color:new THREE.Color(D[0]).convertSRGBToLinear(),roughness:D[1]});
+    if(D[2])m.map=mkTex(D[2]);}
+  if(name==="glass")m.color.convertSRGBToLinear();
+  m.userData.keep=true;MATS[name]=m;return m;
 }
-var th=Math.PI*0.25,ph=Math.PI*0.34,rad=22,tgt=new THREE.Vector3(0,0,0);
-var loader=new THREE.GLTFLoader(),cache={},missing={},localModels={};
-function modelURL(k){return localModels[k]||(MODEL_DIR+k+".glb");}
+var GEO={};
+function rgeo(w,h,d,r){
+  var k=[w,h,d,r].map(function(v){return v.toFixed(3);}).join("_");
+  if(GEO[k])return GEO[k];
+  var g;
+  if(!r)g=new THREE.BoxGeometry(w,h,d);
+  else{
+    r=Math.min(r,w/2-.002,h/2-.002,d/2-.002);
+    var a=w/2-r,b=d/2-r,c=Math.min(r*1.2,a*.9,b*.9),s=new THREE.Shape();
+    s.moveTo(-a+c,-b);s.lineTo(a-c,-b);s.quadraticCurveTo(a,-b,a,-b+c);s.lineTo(a,b-c);s.quadraticCurveTo(a,b,a-c,b);
+    s.lineTo(-a+c,b);s.quadraticCurveTo(-a,b,-a,b-c);s.lineTo(-a,-b+c);s.quadraticCurveTo(-a,-b,-a+c,-b);
+    g=new THREE.ExtrudeGeometry(s,{depth:h-2*r,bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:3,curveSegments:4});
+    g.translate(0,0,r-h/2);g.rotateX(-Math.PI/2);
+  }
+  g.userData={keep:true};GEO[k]=g;return g;
+}
+/* kutu: x,z merkez, y alt kenar */
+function B(g,w,h,d,x,y,z,mat,r){
+  var m=new THREE.Mesh(rgeo(w,h,d,r||0),M(mat));m.position.set(x,y+h/2,z);
+  m.castShadow=mat!=="glass"&&mat!=="water";m.receiveShadow=true;g.add(m);return m;}
+function C(g,rt,rb,h,x,y,z,mat,n){
+  var k="c"+[rt,rb,h,n||20].join("_");
+  if(!GEO[k]){GEO[k]=new THREE.CylinderGeometry(rt,rb,h,n||20);GEO[k].userData={keep:true};}
+  var m=new THREE.Mesh(GEO[k],M(mat));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;}
+function S(g,r,x,y,z,mat,sy){
+  var k="blob";
+  if(!GEO[k]){var q=new THREE.SphereGeometry(1,26,18),p=q.attributes.position;
+    for(var i=0;i<p.count;i++){var a=p.getX(i),b=p.getY(i),c=p.getZ(i);
+      var f=1+.10*Math.sin(a*7+b*4)*Math.cos(c*6-b*5)+.05*Math.sin(b*13+c*9)*Math.cos(a*10);p.setXYZ(i,a*f,b*f,c*f);}
+    q.computeVertexNormals();/* dikiş izini gizle */q.userData={keep:true};GEO[k]=q;}
+  var m=new THREE.Mesh(GEO[k],M(mat));m.scale.set(r,r*(sy||1),r);m.position.set(x,y,z);m.rotation.y=x*9+z*5;
+  m.castShadow=m.receiveShadow=true;g.add(m);return m;}
+function legs(g,w,d,h,mat,t){t=t||.05;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(s){
+  B(g,t,h,t,s[0]*(w/2-t),0,s[1]*(d/2-t),mat);});}
+
+/* ---------- eşyalar: arka yüz -z, ön yüz +z ---------- */
+var FURN={
+ "koltuk-takimi":function(g,w,d){
+   var dd=.92;
+   B(g,w,.2,dd,0,.1,-d/2+dd/2,"sofa2",.05);
+   B(g,.88,.2,d-dd+.1,-w/2+.44,.1,-d/2+dd+(d-dd)/2-.05,"sofa2",.05);
+   B(g,w,.5,.22,0,.28,-d/2+.12,"sofa",.09);
+   B(g,.2,.32,dd,w/2-.1,.28,-d/2+dd/2,"sofa",.08);
+   B(g,.2,.32,dd,-w/2+.1,.28,-d/2+dd/2,"sofa",.08);
+   B(g,.68,.17,d-.26,-w/2+.55,.29,.11,"sofa",.06);
+   var cw=(w-1.1)/2;
+   B(g,cw,.17,dd-.24,-w/2+.9+cw/2,.29,-d/2+.22+(dd-.24)/2,"sofa",.06);
+   B(g,cw,.17,dd-.24,-w/2+.9+cw*1.5,.29,-d/2+.22+(dd-.24)/2,"sofa",.06);
+   [[-.72,"blue"],[.1,"linen"],[.72,"terra"]].forEach(function(c){
+     var m=B(g,.44,.4,.15,c[0]*w/2.4,.45,-d/2+.33,c[1],.07);m.rotation.x=-.3;});
+ },
+ "tekli-koltuk":function(g,w,d){
+   B(g,w,.2,d,0,.1,0,"sofa2",.05);B(g,w,.52,.2,0,.26,-d/2+.1,"blue",.08);
+   B(g,.17,.32,d-.05,w/2-.085,.26,.02,"blue",.07);B(g,.17,.32,d-.05,-w/2+.085,.26,.02,"blue",.07);
+   B(g,w-.36,.17,d-.22,0,.28,.09,"blue",.06);},
+ sehpa:function(g,w,d,h){legs(g,w-.06,d-.06,h-.05,"dark",.035);B(g,w,.05,d,0,h-.05,0,"walnut",.015);
+   B(g,w-.16,.03,d-.16,0,.14,0,"walnut");B(g,.26,.035,.19,-.24,h,.04,"book2");B(g,.22,.03,.16,-.24,h+.035,.04,"linen");
+   C(g,.05,.04,.13,.25,h,0,"pot");S(g,.09,.25,h+.2,0,"leaf2");},
+ "tv-unitesi":function(g,w,d,h){B(g,w,h-.14,d,0,.12,0,"oak",.012);B(g,w-.2,.12,d-.12,0,0,-.03,"dark");
+   for(var i=0;i<3;i++)B(g,w/3-.02,h-.2,.015,-w/3+i*w/3,.15,d/2,"white");},
+ tv:function(g,w,d,h){B(g,w,h,.04,0,0,-d/2+.03,"dark",.01);B(g,w-.03,h-.03,.006,0,.015,-d/2+.053,"screen");},
+ "cift-yatak":function(g,w,d){bed(g,w,d,2);},
+ "tek-yatak":function(g,w,d){bed(g,w,d,1);},
+ gardirop:function(g,w,d,h){B(g,w,h,d-.03,0,0,-.015,"cab",.008);var n=Math.max(2,Math.round(w/.5));
+   for(var i=0;i<n;i++){B(g,w/n-.014,h-.12,.02,-w/2+w/n*(i+.5),.08,d/2-.018,i%3===1?"oak":"white");
+     B(g,.014,.28,.022,-w/2+w/n*(i+(i%2?.12:.88)),h*.45,d/2,"dark");}},
+ komodin:function(g,w,d,h){B(g,w,h-.1,d,0,.08,0,"oak",.012);B(g,w-.05,.15,.012,0,h-.2,d/2,"white");
+   C(g,.055,.07,.03,0,h-.02,0,"dark");C(g,.012,.012,.18,0,h,0,"dark");C(g,.09,.13,.17,0,h+.14,0,"shade");},
+ "calisma-masasi":function(g,w,d,h){legs(g,w,d,h-.04,"white",.045);B(g,w,.04,d,0,h-.04,0,"oak",.01);
+   B(g,.4,.5,d-.1,w/2-.25,h-.56,0,"white");B(g,.56,.33,.025,-.1,h+.1,-d/2+.15,"dark",.01);B(g,.05,.12,.05,-.1,h,-d/2+.14,"dark");
+   B(g,.42,.015,.14,-.1,h,.06,"white");},
+ "yemek-masasi":function(g,w,d,h){table(g,w,d,h);},
+ "yemek-takimi":function(g,w,d,h){var tw=w-.3,td=.95;table(g,tw,td,h);
+   var n=3,i;for(i=0;i<n;i++){var x=-tw/2+tw/n*(i+.5);
+     var a=new THREE.Group();chair(a,.44,.46);a.position.set(x,0,-td/2-.06);g.add(a);
+     var b=new THREE.Group();chair(b,.44,.46);b.position.set(x,0,td/2+.06);b.rotation.y=Math.PI;g.add(b);}},
+ sandalye:function(g,w,d){chair(g,w,d);},
+ "mutfak-tezgahi":function(g,w,d,h){B(g,w,h-.14,d-.06,0,.1,-.03,"cab");B(g,w-.04,.1,d-.14,0,0,-.05,"dark");
+   var n=Math.max(2,Math.round(w/.6));for(var i=0;i<n;i++){B(g,w/n-.012,h-.17,.02,-w/2+w/n*(i+.5),.12,d/2-.05,"white");
+     B(g,w/n*.5,.014,.02,-w/2+w/n*(i+.5),h-.14,d/2-.035,"dark");}
+   B(g,w,.04,d,0,h-.04,0,"counter",.008);
+   B(g,.52,.008,.4,-w/4,h,.0,"steel");B(g,.42,.004,.3,-w/4,h+.008,.0,"dark");
+   C(g,.013,.013,.26,-w/4,h,-d/2+.09,"chrome",10);B(g,.02,.02,.16,-w/4,h+.25,-d/2+.16,"chrome");
+   B(g,.56,.01,.5,w/4,h,.0,"screen");[[-.13,-.11,.08],[.13,-.11,.06],[-.13,.12,.06],[.13,.12,.08]].forEach(function(q){
+     C(g,q[2],q[2],.004,w/4+q[0],h+.01,q[1],"steel");});},
+ "mutfak-adasi":function(g,w,d,h){B(g,w-.1,h-.05,d-.3,0,0,-.1,"oak");B(g,w,.05,d,0,h-.05,0,"counter",.012);
+   for(var i=0;i<3;i++){C(g,.16,.16,.05,-w/3+i*w/3,.6,d/2-.05,"walnut");C(g,.02,.14,.6,-w/3+i*w/3,0,d/2-.05,"dark");}
+   C(g,.15,.09,.07,0,h,0,"pot");[[-.05,0],[.05,.03],[0,-.05]].forEach(function(q){S(g,.045,q[0],h+.08,q[1],"terra");});},
+ buzdolabi:function(g,w,d,h){B(g,w,h,d-.04,0,0,-.02,"steel",.015);B(g,w-.02,.012,.01,0,h*.36,d/2-.04,"dark");
+   B(g,.02,.5,.035,-w/2+.07,h*.45,d/2-.02,"dark");B(g,.02,.3,.035,-w/2+.07,h*.12,d/2-.02,"dark");},
+ ocak:function(g,w,d,h){B(g,w,h-.02,d-.03,0,0,-.015,"steel",.008);B(g,w-.04,.015,d-.06,0,h-.02,0,"screen");
+   B(g,w-.12,.36,.012,0,.24,d/2-.015,"screen");B(g,w-.12,.02,.03,0,.65,d/2,"chrome");
+   [[-.14,-.13,.09],[.14,-.13,.07],[-.14,.12,.07],[.14,.12,.09]].forEach(function(q){C(g,q[2],q[2],.012,q[0],h-.005,q[1],"dark");});},
+ klozet:function(g,w,d){B(g,w*.95,.4,.17,0,.4,-d/2+.085,"cer",.03);B(g,w*.55,.36,d-.3,0,0,0,"cer",.06);
+   var s=C(g,w*.48,w*.36,.12,0,.31,d/2-w*.62,"cer",28);s.scale.z=1.25;var l=C(g,w*.49,w*.49,.03,0,.43,d/2-w*.62,"white",28);l.scale.z=1.25;
+   var o=C(g,w*.3,w*.3,.006,0,.458,d/2-w*.6,"cab",28);o.scale.z=1.3;},
+ lavabo:function(g,w,d,h){B(g,w,.5,d-.06,0,h-.62,-.03,"oak",.01);B(g,w+.02,.1,d,0,h-.12,0,"cer",.025);
+   var o=C(g,.17,.13,.01,0,h-.018,.03,"steel",28);o.scale.x=1.25;C(g,.012,.012,.15,0,h-.02,-d/2+.08,"chrome",10);B(g,.02,.02,.12,0,h+.12,-d/2+.13,"chrome");},
+ dusakabin:function(g,w,d,h){B(g,w,.07,d,0,0,0,"cer",.02);C(g,.04,.04,.008,0,.07,0,"chrome");
+   B(g,.012,h-.1,d-.04,w/2-.02,.07,0,"glass");B(g,w-.04,h-.1,.012,0,.07,d/2-.02,"glass");
+   B(g,.025,h-.07,.025,w/2-.02,.07,d/2-.02,"chrome");B(g,.025,.025,d,w/2-.02,h-.03,0,"chrome");B(g,w,.025,.025,0,h-.03,d/2-.02,"chrome");
+   C(g,.012,.012,h-.4,-w/2+.12,.3,-d/2+.06,"chrome",10);C(g,.11,.11,.02,-w/2+.2,h-.12,-d/2+.2,"chrome");},
+ kuvet:function(g,w,d,h){B(g,w,h-.06,d,0,0,0,"cer",.05);
+   B(g,w,.06,.07,0,h-.06,-d/2+.035,"cer",.02);B(g,w,.06,.07,0,h-.06,d/2-.035,"cer",.02);
+   B(g,.09,.06,d,-w/2+.045,h-.06,0,"cer",.02);B(g,.09,.06,d,w/2-.045,h-.06,0,"cer",.02);
+   B(g,w-.2,.012,d-.16,0,h-.058,0,"water",.005);C(g,.014,.014,.16,w/2-.05,h,0,"chrome",10);B(g,.13,.02,.02,w/2-.11,h+.15,0,"chrome");},
+ "camasir-makinesi":function(g,w,d,h){B(g,w,h,d-.02,0,0,-.01,"white",.015);
+   var o=C(g,.19,.19,.03,0,h*.45,d/2-.01,"steel",30);o.rotation.x=Math.PI/2;o.position.y=h*.45;
+   var i=C(g,.14,.14,.036,0,h*.45,d/2-.01,"screen",30);i.rotation.x=Math.PI/2;i.position.y=h*.45;B(g,w-.08,.08,.01,0,h-.12,d/2-.015,"cab");},
+ kitaplik:function(g,w,d,h){B(g,w,h,.02,0,0,-d/2+.01,"oak");B(g,.03,h,d,-w/2+.015,0,0,"oak");B(g,.03,h,d,w/2-.015,0,0,"oak");
+   var n=5,s=["book1","book2","linen","terra","throwm"];for(var i=0;i<=n;i++){B(g,w-.04,.03,d,0,i*(h-.03)/n,0,"oak");
+     if(i<n)for(var j=0;j<9;j++)B(g,.045,.2+((i*7+j*3)%5)*.018,d*.65,-w/2+.09+j*.055+(i%2?.2:0),i*(h-.03)/n+.03,-.03,s[(i*3+j)%5]);}},
+ hali:function(g,w,d){var m=new THREE.Mesh(rgeo(w,.014,d,0),[M("linen"),M("linen"),M("rug"),M("linen"),M("linen"),M("linen")]);
+   m.position.y=.008;m.receiveShadow=true;g.add(m);},
+ bitki:function(g,w){C(g,.17,.13,.32,0,0,0,"pot");C(g,.155,.155,.01,0,.31,0,"soil");C(g,.014,.02,.4,0,.3,0,"bark",8);
+   [[0,1.05,0,.21],[.14,.86,.06,.17],[-.13,.88,-.05,.17],[.02,.78,.14,.15],[-.03,.8,-.15,.15]].forEach(function(q,i){S(g,q[3],q[0],q[1],q[2],i%2?"leaf":"leaf2",.9);});},
+ "balkon-masasi":function(g,w,d,h){C(g,w/2,w/2,.03,0,h-.03,0,"oak",32);C(g,.025,.025,h-.03,0,0,0,"dark");C(g,.2,.22,.02,0,0,0,"dark");
+   C(g,.05,.04,.1,0,h,0,"pot");S(g,.08,0,h+.16,0,"leaf2");},
+ "balkon-sandalye":function(g,w,d){chair(g,w,d,"dark","linen");},
+ sezlong:function(g,w,d){legs(g,w,d-.1,.24,"oak");B(g,w,.05,d,0,.22,0,"oak",.01);B(g,w-.05,.08,d*.63,0,.27,d*.17,"linen",.03);
+   var m=B(g,w-.05,.08,d*.38,0,.4,-d*.3,"linen",.03);m.rotation.x=.55;},
+ merdiven:function(g,w,d,h){var n=14;for(var i=0;i<n;i++){B(g,w,h/n*(i+1)-.03,d/n,0,0,d/2-d/n*(i+.5),"white");
+   B(g,w,.03,d/n+.02,0,h/n*(i+1)-.03,d/2-d/n*(i+.5),"stair");}},
+ agac:function(g,w,d,h){C(g,.08,.13,1.3,0,0,0,"bark",10);
+   [[0,2.2,0,.62],[.38,1.8,.15,.48],[-.36,1.85,.1,.5],[.05,1.75,-.4,.47],[-.08,1.7,.42,.45],[.1,2.6,.05,.42]].forEach(function(q,i){S(g,q[3],q[0],q[1],q[2],i%2?"leaf":"leaf2");});},
+ cit:function(g,w,d,h){for(var i=0;i<Math.round(w/.16);i++)B(g,.1,h,.025,-w/2+.08+i*.16,0,.02,"fence");
+   B(g,w,.07,.03,0,h*.25,-.01,"fence");B(g,w,.07,.03,0,h*.72,-.01,"fence");},
+ araba:function(g,w,d,h){B(g,w,.55,d,0,.28,0,"car",.2);B(g,w-.24,.5,d*.5,0,.78,-.15,"screen",.2);B(g,w-.32,.04,d*.36,0,1.26,-.15,"car",.018);
+   [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(s){var m=C(g,.33,.33,.22,s[0]*(w/2-.1),.0,s[1]*d*.31,"tyre",24);m.rotation.z=Math.PI/2;m.position.y=.33;});}
+};
+function table(g,w,d,h){legs(g,w-.1,d-.1,h-.05,"walnut",.065);B(g,w,.05,d,0,h-.05,0,"walnut",.018);
+  C(g,.12,.07,.08,0,h,0,"pot");S(g,.1,0,h+.12,0,"leaf2");}
+function chair(g,w,d,fr,st){fr=fr||"walnut";st=st||"linen";legs(g,w-.02,d-.02,.43,fr,.035);B(g,w,.06,d,0,.42,0,st,.025);
+  B(g,w-.02,.36,.045,0,.52,-d/2+.035,st,.02);}
+function bed(g,w,d,n){
+  B(g,w+.06,.95,.09,0,0,-d/2+.045,"sofa2",.03);B(g,w,.24,d-.1,0,.06,.05,"oak",.02);
+  B(g,w-.04,.2,d-.14,0,.28,.05,"linen",.06);B(g,w+.03,.13,d*.62,0,.39,d*.185,"linen",.05);
+  B(g,w+.05,.14,d*.24,0,.395,d*.3,"throwm",.05);
+  var pw=n===2?w/2-.1:w-.22;for(var i=0;i<n;i++){var x=n===2?(i?1:-1)*(w/4):0;
+    var a=B(g,pw,.15,.4,x,.48,-d/2+.32,"linen",.065);a.rotation.x=.22;var b=B(g,pw*.62,.12,.28,x,.53,-d/2+.5,i?"blue":"blue",.05);b.rotation.x=.3;}
+}
+/* eşya grubu üret; duvardan yüksekse yalnız yükseklikte sıkıştır */
+function furnGroup(k,wallH){
+  var cat=byKey(k),g=new THREE.Group(),e=cat.e||0;
+  if(localModels[k]&&cache[k])g.add(fitModel(cache[k].clone(true),cat));
+  else if(FURN[k])FURN[k](g,cat.w,cat.d,cat.h);
+  else B(g,cat.w,cat.h,cat.d,0,0,0,"cab",.02);
+  g.position.y=e;
+  var o=new THREE.Group();o.add(g);
+  if(wallH&&k!=="agac"&&k!=="araba"&&e+cat.h>wallH)o.scale.y=wallH*.98/(e+cat.h);
+  return o;
+}
+function fitModel(obj,cat){
+  var box=new THREE.Box3().setFromObject(obj),sz=new THREE.Vector3();box.getSize(sz);
+  obj.scale.multiplyScalar(Math.min(cat.w/(sz.x||1),cat.h/(sz.y||1),cat.d/(sz.z||1)));
+  var b2=new THREE.Box3().setFromObject(obj),ct=new THREE.Vector3();b2.getCenter(ct);
+  obj.position.x-=ct.x;obj.position.z-=ct.z;obj.position.y-=b2.min.y;
+  obj.traverse(function(m){if(m.isMesh)m.castShadow=m.receiveShadow=true;});
+  return obj;
+}
+
+/* ---------- 3D sahne ---------- */
+var wrap=document.getElementById("wrap3d"),scene,cam,ortho,ren,grp,sun,sky,hemi,ovl,octx;
+var topView=false,showFurn=true,th=-.08,ph=.5,zoom=1,box3=null,labels=[];
+var loader=THREE.GLTFLoader?new THREE.GLTFLoader():null,cache={},localModels={};
+var PAPER=0xF4F2ED,HQ=false,rtS,rtA,rtB,mixM,outM,quadS,quadC,quad;
+var LIVE_N=48,EXP_N=140,sampleN=0,dirty=true,lastMove=0,exporting=false;
+var SUN_I=1.35,SKY_I=1.75,AMB=.2;
 
 function init3d(){
   scene=new THREE.Scene();
-  cam=new THREE.PerspectiveCamera(38,1,0.1,600);
-  ortho=new THREE.OrthographicCamera(-10,10,10,-10,0.1,600);
-  activeCam=cam;
+  cam=new THREE.PerspectiveCamera(30,1,.5,400);
+  ortho=new THREE.OrthographicCamera(-10,10,10,-10,.1,400);
   ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-  ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setClearColor(0xF4F2ED,1);
+  ren.setPixelRatio(Math.min(devicePixelRatio,2));
+  ren.outputEncoding=THREE.sRGBEncoding;
+  ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.08;
+  ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
   wrap.appendChild(ren.domElement);
-  scene.add(new THREE.HemisphereLight(0xffffff,0xBFB9AC,0.95));
-  var dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(9,15,7);scene.add(dl);
+  ovl=document.createElement("canvas");ovl.style.cssText="position:absolute;inset:0;pointer-events:none";
+  wrap.appendChild(ovl);octx=ovl.getContext("2d");
+  hemi=new THREE.HemisphereLight(0xFFFFFF,0x8A8278,1);scene.add(hemi);
+  function dl(c,s){var l=new THREE.DirectionalLight(c,1);l.castShadow=true;l.shadow.mapSize.set(s,s);
+    l.shadow.bias=-.0004;l.shadow.normalBias=.022;scene.add(l);scene.add(l.target);return l;}
+  sun=dl(new THREE.Color(0xFFF0DA).convertSRGBToLinear(),2048);sky=dl(new THREE.Color(0xEDF3FA).convertSRGBToLinear(),1024);
   grp=new THREE.Group();scene.add(grp);
+  /* kademeli ışık birikimi için ekran dışı tamponlar */
+  var gl=ren.getContext();
+  if(ren.capabilities.isWebGL2&&(gl.getExtension("EXT_color_buffer_float")||gl.getExtension("EXT_color_buffer_half_float"))){
+    quadS=new THREE.Scene();quadC=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+    var vs="varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}";
+    mixM=new THREE.ShaderMaterial({uniforms:{a:{value:null},b:{value:null},k:{value:1}},vertexShader:vs,depthTest:false,depthWrite:false,
+      fragmentShader:"varying vec2 u;uniform sampler2D a,b;uniform float k;void main(){gl_FragColor=mix(texture2D(a,u),texture2D(b,u),k);}"});
+    outM=new THREE.ShaderMaterial({uniforms:{a:{value:null},paper:{value:new THREE.Color(PAPER)}},vertexShader:vs,depthTest:false,depthWrite:false,
+      fragmentShader:"varying vec2 u;uniform sampler2D a;uniform vec3 paper;void main(){vec4 t=texture2D(a,u);float al=clamp(t.a,0.,1.);gl_FragColor=vec4(al>0.?t.rgb/max(al,.001):vec3(0.),1.);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\ngl_FragColor=vec4(mix(paper,gl_FragColor.rgb,al),1.);}"});
+    quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mixM);quad.frustumCulled=false;quadS.add(quad);
+    rtS=mkRT(4,4);
+    ren.setRenderTarget(rtS);HQ=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;ren.setRenderTarget(null);
+    rtA=mkRT(4,4);rtB=mkRT(4,4);
+  }
   size3d();loop();
 }
-function size3d(w,h){
-  var r=wrap.getBoundingClientRect();
-  w=w||r.width;h=h||r.height;
-  cam.aspect=w/h;cam.updateProjectionMatrix();
-  var asp=w/h, halfW, halfD;
-  if(asp>=1){halfD=sceneR*1.04; halfW=halfD*asp;}
-  else{halfW=sceneR*1.04; halfD=halfW/asp;}
-  ortho.left=-halfW;ortho.right=halfW;ortho.top=halfD;ortho.bottom=-halfD;
-  ortho.updateProjectionMatrix();
-  ren.setSize(w,h,false);}
-function loop(){requestAnimationFrame(loop);
+function mkRT(w,h){return new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,format:THREE.RGBAFormat,
+  minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});}
+function touch3d(){dirty=true;sampleN=0;lastMove=performance.now();}
+function setRTs(w,h){if(HQ&&(rtS.width!==w||rtS.height!==h)){rtS.setSize(w,h);rtA.setSize(w,h);rtB.setSize(w,h);}}
+function size3d(){
+  if(exporting||!ren)return;
+  var r=wrap.getBoundingClientRect(),w=Math.round(wrap.clientWidth||r.width),h=Math.round(wrap.clientHeight||r.height),dp=Math.min(devicePixelRatio,2);
+  if(!w||!h)return;
+  ren.setPixelRatio(dp);ren.setSize(w,h);
+  setRTs(Math.round(w*dp),Math.round(h*dp));
+  ovl.width=w*dp;ovl.height=h*dp;ovl.style.width=w+"px";ovl.style.height=h+"px";
+  touch3d();
+}
+/* planı kadraja tam oturt; pad: {t,b,l,r} oran olarak kenar payı */
+function frame(asp,pad,z){
+  if(!box3)return null;
+  var a=box3.min,b=box3.max,ps=[];
+  for(var i=0;i<8;i++)ps.push(new THREE.Vector3(i&1?b.x:a.x,i&2?b.y:a.y,i&4?b.z:a.z));
   if(topView){
-    ortho.position.set(tgt.x,tgt.y+60,tgt.z+0.001);
-    ortho.up.set(0,0,-1);ortho.lookAt(tgt.x,tgt.y,tgt.z);
-    activeCam=ortho;
-  }else{
-    cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));
-    cam.lookAt(tgt);activeCam=cam;
+    var iw=1-pad.l-pad.r,ih=1-pad.t-pad.b,W=(b.x-a.x)/iw,H=(b.z-a.z)/ih;
+    if(W/H<asp)W=H*asp;else H=W/asp;W*=z;H*=z;
+    var cx=(a.x+b.x)/2-(pad.l-pad.r)/2*W,cz=(a.z+b.z)/2-(pad.t-pad.b)/2*H;
+    ortho.left=-W/2;ortho.right=W/2;ortho.top=H/2;ortho.bottom=-H/2;
+    ortho.up.set(0,0,-1);ortho.position.set(cx,60,cz);ortho.lookAt(cx,0,cz);ortho.updateProjectionMatrix();ortho.updateMatrixWorld();
+    return ortho;
   }
-  ren.render(scene,activeCam);}
-var d3=false,px=0,py=0;
-wrap.addEventListener("pointerdown",function(e){d3=true;px=e.clientX;py=e.clientY;});
-window.addEventListener("pointermove",function(e){if(!d3)return;
-  th-=(e.clientX-px)*0.008;ph=Math.max(0.15,Math.min(1.45,ph-(e.clientY-py)*0.006));
-  px=e.clientX;py=e.clientY;});
-window.addEventListener("pointerup",function(){d3=false;});
-wrap.addEventListener("wheel",function(e){rad=Math.max(5,Math.min(120,rad+e.deltaY*0.02));e.preventDefault();},{passive:false});
+  cam.aspect=asp;
+  var f=new THREE.Vector3(-Math.sin(ph)*Math.sin(th),-Math.cos(ph),-Math.sin(ph)*Math.cos(th));
+  var rt=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize(),up=new THREE.Vector3().crossVectors(rt,f);
+  var tv=Math.tan(cam.fov*Math.PI/360),thz=tv*asp;
+  var tT=tv*(1-2*pad.t),tB=tv*(1-2*pad.b),tR=thz*(1-2*pad.r),tL=thz*(1-2*pad.l);
+  var A1=-1e9,B1=1e9,A2=-1e9,B2=1e9;
+  ps.forEach(function(p){var x=p.dot(rt),y=p.dot(up),zz=p.dot(f);
+    A1=Math.max(A1,x-tR*zz);B1=Math.min(B1,x+tL*zz);A2=Math.max(A2,y-tT*zz);B2=Math.min(B2,y+tB*zz);});
+  var d1=(A1-B1)/(tR+tL),d2=(A2-B2)/(tT+tB),d=Math.max(d1,d2);
+  var sx=(A1-tR*d+B1+tL*d)/2,sy=(A2-tT*d+B2+tB*d)/2;
+  var ce=new THREE.Vector3();box3.getCenter(ce);var mid=ce.dot(f);
+  d=-mid+(d+mid)*z;
+  cam.position.set(0,0,0).addScaledVector(rt,sx).addScaledVector(up,sy).addScaledVector(f,-d);
+  cam.up.set(0,1,0);cam.lookAt(cam.position.clone().add(f));
+  cam.near=Math.max(.3,(mid+d)*.2);cam.far=(mid+d)*4+60;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+  return cam;
+}
+var SUN_DIR=new THREE.Vector3(-.52,.98,.34).normalize();
+function aim(l,dir){
+  var c=new THREE.Vector3();box3.getCenter(c);
+  var R=box3.min.distanceTo(box3.max)/2+.5,s=l.shadow.camera;
+  l.target.position.copy(c);l.target.updateMatrixWorld();l.position.copy(c).addScaledVector(dir,R+20);
+  if(s.right!==R){s.left=-R;s.right=R;s.top=R;s.bottom=-R;s.near=1;s.far=2*R+40;s.updateProjectionMatrix();}
+}
+function halton(i,b){var f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b);}return r;}
+function plainLights(){hemi.intensity=SKY_I*.5+AMB*.6;sky.intensity=0;sun.intensity=SUN_I;aim(sun,SUN_DIR);aim(sky,SUN_DIR);}
+function drawFast(c){plainLights();ren.setClearColor(PAPER,1);ren.setRenderTarget(null);ren.render(scene,c);}
+function addSample(c,i,w,h){
+  /* güneş: küçük açı oynatması; gökyüzü: yarım küreden sırayla yön */
+  var a=halton(i+1,2)*6.283,r=Math.sqrt(halton(i+1,3))*.075;
+  aim(sun,SUN_DIR.clone().add(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r)).normalize());
+  var y=.24+.76*halton(i+1,5),p=halton(i+1,7)*6.283,q=Math.sqrt(1-y*y);
+  aim(sky,new THREE.Vector3(q*Math.cos(p),y,q*Math.sin(p)));
+  sun.intensity=SUN_I;sky.intensity=SKY_I;hemi.intensity=AMB;
+  c.setViewOffset(w,h,halton(i+1,11)-.5,halton(i+1,13)-.5,w,h);
+  ren.setClearColor(0,0);ren.setRenderTarget(rtS);ren.clear();ren.render(scene,c);c.clearViewOffset();
+  mixM.uniforms.a.value=rtA.texture;mixM.uniforms.b.value=rtS.texture;mixM.uniforms.k.value=1/(i+1);
+  quad.material=mixM;ren.setRenderTarget(rtB);ren.render(quadS,quadC);
+  var t=rtA;rtA=rtB;rtB=t;ren.setRenderTarget(null);
+}
+function present(){outM.uniforms.a.value=rtA.texture;quad.material=outM;ren.setRenderTarget(null);ren.render(quadS,quadC);}
+var LIVEPAD={t:.05,b:.05,l:.04,r:.04};
+function loop(){requestAnimationFrame(loop);
+  if(exporting||!box3||document.hidden)return;
+  var w=ren.domElement.width,h=ren.domElement.height;
+  if(dirty){dirty=false;var c=frame(w/h,LIVEPAD,zoom);drawFast(c);drawLabels(octx,w,h,c,Math.min(devicePixelRatio,2),"no");return;}
+  if(!HQ||sampleN>=LIVE_N||performance.now()-lastMove<160)return;
+  var cc=topView?ortho:cam;
+  if(sampleN===0)frame(w/h,LIVEPAD,zoom);
+  addSample(cc,sampleN,w,h);sampleN++;
+  if(sampleN>=6)present();else drawFast(cc);
+}
+/* fare, tek parmak döndürme, iki parmak yakınlaştırma */
+var ptrs={},pinch=0;
+wrap.addEventListener("pointerdown",function(e){ptrs[e.pointerId]={x:e.clientX,y:e.clientY};pinch=0;});
+window.addEventListener("pointermove",function(e){
+  var q=ptrs[e.pointerId];if(!q)return;var ids=Object.keys(ptrs);
+  if(ids.length>1){q.x=e.clientX;q.y=e.clientY;var a=ptrs[ids[0]],b=ptrs[ids[1]],D=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinch)zoom=Math.max(.25,Math.min(2.5,zoom*pinch/D));pinch=D;touch3d();return;}
+  if(!topView){th-=(e.clientX-q.x)*.008;ph=Math.max(.12,Math.min(1.35,ph-(e.clientY-q.y)*.006));touch3d();}
+  q.x=e.clientX;q.y=e.clientY;});
+["pointerup","pointercancel"].forEach(function(n){window.addEventListener(n,function(e){delete ptrs[e.pointerId];pinch=0;});});
+wrap.addEventListener("wheel",function(e){zoom=Math.max(.25,Math.min(2.5,zoom*Math.exp(e.deltaY*.001)));touch3d();e.preventDefault();},{passive:false});
 
-var labelMode="no";
-function nameMarker(nm,ar,sizeM,withArea){
-  var W=1024,H=320,c=document.createElement("canvas");c.width=W;c.height=H;
-  var g=c.getContext("2d");
-  var big=Math.max(68,Math.min(118,sizeM*25)), small=big*0.70;
-  g.font="600 "+big+"px "+FONT_UI; var w1=g.measureText(nm).width;
-  var at=withArea?(ar.toFixed(1)+" m²"):"";
-  g.font="500 "+small+"px "+FONT_MONO; var w2=at?g.measureText(at).width:0;
-  var bw=Math.min(W-12,Math.max(w1,w2)+64), bh=at?(big+small+52):(big+40);
-  var bx=(W-bw)/2, by=(H-bh)/2;
-  g.fillStyle="rgba(250,248,244,0.93)";
-  if(g.roundRect){g.beginPath();g.roundRect(bx,by,bw,bh,16);g.fill();
-    g.strokeStyle="rgba(120,116,108,0.35)";g.lineWidth=3;g.stroke();}
-  else g.fillRect(bx,by,bw,bh);
-  g.textAlign="center";g.textBaseline="top";
-  g.fillStyle="#1B1A17";g.font="600 "+big+"px "+FONT_UI;
-  g.fillText(nm,W/2,at?by+18:by+18);
-  if(at){g.fillStyle="#55524B";g.font="500 "+small+"px "+FONT_MONO;
-    g.fillText(at,W/2,by+big+26);}
-  var tx=new THREE.CanvasTexture(c);tx.anisotropy=8;
-  var sc=Math.max(2.8,Math.min(6.6,sizeM*1.3));
-  var m=new THREE.Mesh(new THREE.PlaneGeometry(sc,sc*(H/W)),
-    new THREE.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));
-  m.rotation.x=-Math.PI/2;m.renderOrder=6;
-  return m;
+/* ---------- etiketler: ekran üstüne düz yazı ---------- */
+function pill(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);}
+function drawLabels(g,W,H,c,s,kind){
+  if(kind==="no")g.clearRect(0,0,W,H);
+  g.textAlign="center";g.textBaseline="middle";
+  function P(x,y,z){var v=new THREE.Vector3(x,y,z).project(c);return{x:(v.x+1)/2*W,y:(1-v.y)/2*H};}
+  labels.forEach(function(L){
+    var p=P(L.x,L.y,L.z);
+    if(L.title){g.font="600 "+(14*s)+"px "+FONT_UI;var tw=g.measureText(L.title).width;
+      g.fillStyle="#1F4E5F";pill(g,p.x-tw/2-11*s,p.y-13*s,tw+22*s,26*s,13*s);g.fill();g.fillStyle="#fff";g.fillText(L.title,p.x,p.y+s);return;}
+    if(kind==="no"){
+      g.beginPath();g.arc(p.x,p.y,11*s,0,7);g.fillStyle="rgba(251,250,247,.95)";g.fill();g.lineWidth=1.5*s;g.strokeStyle="#1F4E5F";g.stroke();
+      g.fillStyle="#1B1A17";g.font="600 "+(12*s)+"px "+FONT_UI;g.fillText(String(L.no),p.x,p.y+.5*s);return;}
+    var q=P(L.x+L.r,L.y,L.z),q0=P(L.x-L.r,L.y,L.z),av=Math.max(Math.hypot(q.x-q0.x,q.y-q0.y)*.8,38*s),fs=15*s,lines=[L.n];
+    g.font="600 "+fs+"px "+FONT_UI;
+    if(g.measureText(L.n).width>av&&L.n.indexOf(" ")>0){var ws=L.n.split(" "),m=Math.ceil(ws.length/2);lines=[ws.slice(0,m).join(" "),ws.slice(m).join(" ")];}
+    var mw=function(){return Math.max.apply(null,lines.map(function(t){return g.measureText(t).width;}));};
+    while(mw()>av&&fs>9.5*s){fs-=s*.5;g.font="600 "+fs+"px "+FONT_UI;}
+    var nw=mw(),at=showArea?tr1(L.a)+" m²":"",as=fs*.82,aw=0;
+    if(at){g.font="500 "+as+"px "+FONT_UI;aw=g.measureText(at).width;}
+    var bw=Math.max(nw,aw)+fs*1.1,lh=fs*1.16,bh=lines.length*lh+(at?as*1.25:0)+fs*.55,y=p.y-bh/2;
+    g.fillStyle="rgba(252,251,248,.86)";pill(g,p.x-bw/2,y,bw,bh,6*s);g.fill();
+    g.fillStyle="#1B1A17";g.font="600 "+fs+"px "+FONT_UI;
+    lines.forEach(function(t,i){g.fillText(t,p.x,y+fs*.3+lh*(i+.5));});
+    if(at){g.fillStyle="#55524B";g.font="500 "+as+"px "+FONT_UI;g.fillText(at,p.x,y+fs*.3+lines.length*lh+as*.6);}
+  });
+  g.textAlign="left";g.textBaseline="alphabetic";
 }
-function numberMarker(no){
-  var S=256,c=document.createElement("canvas");c.width=S;c.height=S;
-  var g=c.getContext("2d");
-  g.beginPath();g.arc(S/2,S/2,S/2-8,0,7);
-  g.fillStyle="rgba(248,246,242,0.95)";g.fill();
-  g.strokeStyle="#1F4E5F";g.lineWidth=10;g.stroke();
-  g.fillStyle="#1B1A17";g.textAlign="center";g.textBaseline="middle";
-  g.font="600 "+(no>9?110:130)+"px "+FONT_UI;
-  g.fillText(String(no),S/2,S/2+4);
-  var tx=new THREE.CanvasTexture(c);tx.anisotropy=8;
-  var m=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.95),
-    new THREE.MeshBasicMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));
-  m.rotation.x=-Math.PI/2;m.renderOrder=5;
-  return m;
+
+/* ---------- duvarlar ---------- */
+var OUTD={balkon:1,teras:1};
+/* aynı doğru üzerindeki oda kenarlarını birleştirir: ortak duvar tek, dış duvar kalın, balkon kenarı korkuluk */
+function wallSegs(rooms){
+  var G=[],out=[];
+  rooms.forEach(function(rm,ri){
+    if(rm.t==="bahce")return;
+    rm.p.forEach(function(a,i){
+      var b=rm.p[(i+1)%rm.p.length],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<.05)return;
+      dx/=L;dy/=L;if(dx<-1e-6||(Math.abs(dx)<1e-6&&dy<0)){dx=-dx;dy=-dy;}
+      var c=a.x*dy-a.y*dx,t0=a.x*dx+a.y*dy,t1=b.x*dx+b.y*dy;
+      var q=G.filter(function(g){return Math.abs(g.dx-dx)<.01&&Math.abs(g.dy-dy)<.01&&Math.abs(g.c-c)<.13;})[0];
+      if(!q){q={dx:dx,dy:dy,c:c,e:[]};G.push(q);}
+      q.e.push({a:Math.min(t0,t1),b:Math.max(t0,t1),r:ri,o:!!OUTD[rm.t]});});});
+  G.forEach(function(g){
+    var ts=[];g.e.forEach(function(e){ts.push(e.a,e.b);});ts.sort(function(p,q){return p-q;});
+    ts=ts.filter(function(t,i){return !i||t-ts[i-1]>.03;});
+    var cur=null;
+    for(var i=0;i<ts.length-1;i++){
+      var m=(ts[i]+ts[i+1])/2,n=0,o=0;
+      g.e.forEach(function(e){if(e.a<m&&e.b>m){if(e.o)o++;else n++;}});
+      var st=!n&&!o?null:!n?"rail":n>1?"in":"out";
+      if(cur&&cur.st===st&&st){cur.t1=ts[i+1];continue;}
+      cur=st?{st:st,t0:ts[i],t1:ts[i+1],g:g}:null;if(cur)out.push(cur);
+    }});
+  return out.map(function(s){var g=s.g,f=function(t){return{x:g.dx*t+g.dy*g.c,y:g.dy*t-g.dx*g.c};};
+    return{st:s.st,a:f(s.t0),b:f(s.t1),len:s.t1-s.t0,dx:g.dx,dy:g.dy,
+      j0:!out.some(function(o){return o!==s&&o.g===g&&o.st!=="rail"&&Math.abs(o.t1-s.t0)<.02;}),
+      j1:!out.some(function(o){return o!==s&&o.g===g&&o.st!=="rail"&&Math.abs(o.t0-s.t1)<.02;})};});
 }
-function fitModel(obj,cat){
-  var cd=capDims(cat);
-  var box=new THREE.Box3().setFromObject(obj),sz=new THREE.Vector3();box.getSize(sz);
-  obj.scale.setScalar(Math.min(cat.w/(sz.x||1),cd.h/(sz.y||1),cat.d/(sz.z||1)));
-  var b2=new THREE.Box3().setFromObject(obj),ct=new THREE.Vector3();b2.getCenter(ct);
-  obj.position.x-=ct.x;obj.position.z-=ct.z;obj.position.y-=b2.min.y;
-  return obj;
+function gapsOn(s,items){
+  var out=[];items.forEach(function(it){
+    if(!isOpen(it.k))return;
+    var vx=it.x-s.a.x,vy=it.y-s.a.y,t=vx*s.dx+vy*s.dy,dist=Math.abs(vx*s.dy-vy*s.dx);
+    var par=Math.abs(Math.cos(it.r)*s.dx+Math.sin(it.r)*s.dy);
+    if(dist>.3||par<.6)return;
+    var w=byKey(it.k).w/2,t0=Math.max(0,t-w),t1=Math.min(s.len,t+w);
+    if(t1-t0>.15)out.push({t0:t0,t1:t1,it:it});});
+  return out.sort(function(p,q){return p.t0-q.t0;});
 }
-function capDims(cat){
-  var e=cat.e||0, h=cat.h, top=e+h;
-  if(top<=WALL_H)return {e:e,h:h};
-  var f=WALL_H/top;
-  return {e:e*f, h:h*f};
+function buildWalls(f,ox,oy,G){
+  wallSegs(f.rooms).forEach(function(s){
+    var holder=new THREE.Group();holder.position.set(s.a.x+ox,0,s.a.y+oy);holder.rotation.y=-Math.atan2(s.dy,s.dx);G.add(holder);
+    var T=s.st==="out"?.18:.11,H=WALL_H,gaps=gapsOn(s,f.items),cur=0;
+    function bx(t0,t1,y,h,d,mat,cap){if(t1-t0<.004||h<.004)return;if(y===0&&mat==="wall"){y=-.1;h+=.1;}
+      var m=new THREE.Mesh(rgeo(1,1,1,0),cap?[M(mat),M(mat),M(cap),M(mat),M(mat),M(mat)]:M(mat));
+      m.scale.set(t1-t0,h,d);m.position.set((t0+t1)/2,y+h/2,0);m.castShadow=mat!=="glass";m.receiveShadow=true;holder.add(m);}
+    if(s.st==="rail"){
+      var keep=[];gaps.forEach(function(g){keep.push([cur,g.t0]);cur=Math.max(cur,g.t1);});keep.push([cur,s.len]);
+      keep.forEach(function(k){if(k[1]-k[0]<.05)return;bx(k[0],k[1],-.02,.12,.1,"counter");
+        bx(k[0]+.02,k[1]-.02,.12,.78,.014,"glass");bx(k[0],k[1],.9,.04,.05,"dark");
+        var n=Math.max(1,Math.round((k[1]-k[0])/1.3));for(var i=0;i<=n;i++){var t=k[0]+.02+(k[1]-k[0]-.04)*i/n;bx(t-.018,t+.018,.1,.82,.04,"dark");}});
+      return;
+    }
+    var e0=s.j0?T/2:0,e1=s.j1?T/2:0;
+    gaps.forEach(function(g){
+      if(g.t0>cur)bx(cur-(cur===0?e0:0),g.t0,0,H,T,"wall","cap");
+      cur=Math.max(cur,g.t1);
+      var k=g.it.k,a=g.t0,b=g.t1,top=Math.min(H,2.1);
+      if(H>2.12&&k!=="gecis")bx(a,b,2.1,H-2.1,T,"wall","cap");
+      if(k==="pencere"){
+        var y0=Math.min(.9,H*.45);bx(a,b,0,y0,T,"wall");bx(a,b,y0,.03,T+.05,"white");
+        bx(a,a+.045,y0,top-y0,.07,"white");bx(b-.045,b,y0,top-y0,.07,"white");bx((a+b)/2-.022,(a+b)/2+.022,y0,top-y0,.07,"white");
+        bx(a,b,top-.045,.045,.07,"white");bx(a+.04,b-.04,y0+.03,top-y0-.06,.016,"glass");
+      }else if(k==="balkon-kapisi"){
+        bx(a,b,0,.025,T,"white");bx(a,a+.05,0,top,.09,"white");bx(b-.05,b,0,top,.09,"white");bx((a+b)/2-.03,(a+b)/2+.03,0,top,.08,"white");
+        bx(a,b,top-.05,.05,.09,"white");bx(a+.05,b-.05,.05,top-.1,.016,"glass");
+      }else if(k==="kapi"){
+        bx(a,a+.035,0,top,T+.03,"white");bx(b-.035,b,0,top,T+.03,"white");
+      }});
+    if(s.len>cur)bx(cur-(cur===0?e0:0),s.len+e1,0,H,T,"wall","cap");
+  });
 }
-function proxy(cat){
-  var cd=capDims(cat);
-  var g=new THREE.Group();
-  if(cat.k==="agac"){
-    var th2=cat.h*0.62;
-    var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.18,th2*0.42,8),
-      new THREE.MeshLambertMaterial({color:0x8A6B4A}));
-    tr.position.y=th2*0.21; g.add(tr);
-    var cn=new THREE.Mesh(new THREE.SphereGeometry(cat.w*0.46,14,10),
-      new THREE.MeshLambertMaterial({color:cat.c}));
-    cn.position.y=th2*0.66; cn.scale.y=1.15; g.add(cn);
-    return g;
-  }
-  var m=new THREE.Mesh(new THREE.BoxGeometry(cat.w,cd.h,cat.d),
-    new THREE.MeshLambertMaterial({color:cat.c,transparent:cat.k==="pencere",opacity:cat.k==="pencere"?0.55:1}));
-  m.position.y=cd.h/2; g.add(m); return g;
+/* açık kapı kanadı: menteşe -w/2 tarafında, kanat +z yönüne açık */
+function doorLeaf(){
+  var g=new THREE.Group(),w=byKey("kapi").w-.07,h=Math.min(WALL_H-.01,2.06),p=new THREE.Group();
+  p.position.set(-byKey("kapi").w/2+.035,0,.03);p.rotation.y=-1.22;
+  B(p,w,h,.04,w/2,.01,0,"walnut");
+  if(h>1.1){B(p,.11,.02,.05,w-.09,1,.035,"steel");B(p,.11,.02,.05,w-.09,1,-.035,"steel");}
+  g.add(p);return g;
 }
-function addItem(it,cx,cy,yb){
-  var cat=byKey(it.k),holder=new THREE.Group();
-  holder.position.set(it.x-cx,yb+0.08+capDims(cat).e,it.y-cy);holder.rotation.y=-it.r;
-  grp.add(holder);
-  if(it.k==="kapi"||it.k==="pencere")return;   /* duvar boşluğu olarak çiziliyor */
-  if(missing[it.k]){holder.add(proxy(cat));return;}
-  if(cache[it.k]){holder.add(fitModel(cache[it.k].clone(true),cat));return;}
-  var ph2=proxy(cat);holder.add(ph2);
-  loader.load(modelURL(it.k),function(gl){
-    cache[it.k]=gl.scene;holder.remove(ph2);holder.add(fitModel(gl.scene.clone(true),cat));
-  },undefined,function(){missing[it.k]=true;});
-}
+
+/* ---------- sahneyi kur ---------- */
 var legendData=[];
-function edgeKey(a,b){
-  var r=function(v){return Math.round(v*20)/20;};
-  var p1=r(a.x)+","+r(a.y), p2=r(b.x)+","+r(b.y);
-  return p1<p2 ? p1+"|"+p2 : p2+"|"+p1;
+function freeSpot(rm,f,sp){
+  if(!showFurn)return sp.p;
+  var its=f.items.filter(function(i){return !isOpen(i.k)&&i.k!=="hali"&&inPoly(i,rm.p);});if(!its.length)return sp.p;
+  var b=bboxOf(rm.p),best=sp.p,bs=-1e9,hw=Math.min(.75,sp.r*.8),hh=.32;
+  for(var y=b.y0+.3;y<b.y1;y+=.15)for(var x=b.x0+.3;x<b.x1;x+=.15){
+    var p={x:x,y:y};if(!inPoly(p,rm.p))continue;
+    var e=1e9;rm.p.forEach(function(a,i){var q=rm.p[(i+1)%rm.p.length];e=Math.min(e,segDist(x,y,a.x,a.y,q.x,q.y));});
+    if(e<Math.min(.5,sp.r*.75))continue;
+    var hit=0;its.forEach(function(it){var c=byKey(it.k),s=Math.abs(Math.sin(it.r))>.7,w=(s?c.d:c.w)/2,d=(s?c.w:c.d)/2;
+      hit+=Math.max(0,Math.min(x+hw,it.x+w)-Math.max(x-hw,it.x-w))*Math.max(0,Math.min(y+hh,it.y+d)-Math.max(y-hh,it.y-d));});
+    var fr=1e9;rm.p.forEach(function(a,i){var q=rm.p[(i+1)%rm.p.length];if(Math.min(a.x,q.x)<=x&&Math.max(a.x,q.x)>=x&&Math.abs(a.x-q.x)>.05){var yy=a.y+(q.y-a.y)*(x-a.x)/(q.x-a.x);if(yy>y)fr=Math.min(fr,yy-y);}});
+    var sc=-Math.max(0,1.25-fr)*1.6-hit*8+Math.min(e,1.2)*.5-Math.hypot(x-sp.p.x,y-sp.p.y)*.12;if(sc>bs){bs=sc;best=p;}}
+  return best;
 }
-/* duvar üzerindeki kapı/pencere boşluklarını [t0,t1] olarak döndür */
-function gapSpans(a,b,len,items,kind){
-  var dx=(b.x-a.x)/len, dy=(b.y-a.y)/len, out=[];
-  items.forEach(function(it){
-    if(kind&&it.k!==kind)return;
-    if(it.k!=="kapi"&&it.k!=="pencere")return;
-    var vx=it.x-a.x, vy=it.y-a.y;
-    var t=vx*dx+vy*dy;                  /* duvar boyunca konum (m) */
-    var dist=Math.abs(vx*dy-vy*dx);     /* duvara dik uzaklık */
-    if(dist>0.35)return;
-    var w=byKey(it.k).w/2+0.04;
-    var t0=Math.max(0,(t-w)/len), t1=Math.min(1,(t+w)/len);
-    if(t1>t0)out.push([t0,t1]);
-  });
-  out.sort(function(p,q){return p[0]-q[0];});
-  return out;
-}
-/* boşluklar çıkarıldıktan sonra duvarın kalan parçaları */
-function keepSpans(a,b,len,items){
-  var gaps=gapSpans(a,b,len,items,null), keep=[], cur=0;
-  gaps.forEach(function(g){
-    if(g[0]>cur)keep.push([cur,g[0]]);
-    cur=Math.max(cur,g[1]);
-  });
-  if(cur<1)keep.push([cur,1]);
-  return keep;
-}
-function doorArc(it,cx,cy,yb){
-  var w=byKey("kapi").w, pts=[];
-  for(var i=0;i<=18;i++){
-    var a=i/18*Math.PI/2;
-    pts.push(new THREE.Vector3(-w/2+Math.cos(a)*w,0,Math.sin(a)*w));
-  }
-  pts.push(new THREE.Vector3(-w/2,0,0));
-  pts.push(new THREE.Vector3(-w/2+w,0,0));
-  var g=new THREE.BufferGeometry().setFromPoints(pts);
-  var l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x6E6A62,transparent:true,opacity:0.75}));
-  l.position.set(it.x-cx,yb+0.11,it.y-cy);l.rotation.y=-it.r;l.renderOrder=4;
-  return l;
-}
+function clearGrp(){grp.traverse(function(m){if(m.isMesh){if(!m.geometry.userData.keep)m.geometry.dispose();
+  (Array.isArray(m.material)?m.material:[m.material]).forEach(function(q){if(!q.userData.keep)q.dispose();});}});
+  while(grp.children.length)grp.remove(grp.children[0]);}
+function floorBox(f){var b={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
+  f.rooms.forEach(function(r){var q=bboxOf(r.p);b.x0=Math.min(b.x0,q.x0);b.y0=Math.min(b.y0,q.y0);b.x1=Math.max(b.x1,q.x1);b.y1=Math.max(b.y1,q.y1);});
+  return b.x0>1e8?null:b;}
 function build3d(){
-  while(grp.children.length)grp.remove(grp.children[0]);
-  legendData=[];var lno=0;
-  var showAll=document.getElementById("allChk").checked;
-  var b=bounds(true),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
-  floors.forEach(function(f,idx){
-    if(!showAll&&idx!==fi)return;
-    var yb=idx*FLOOR_H, wallSeen={};
+  clearGrp();legendData=[];labels=[];var lno=0;
+  var showAll=document.getElementById("allChk").checked,xo=0,vis=[];
+  floors.forEach(function(f,i){if((showAll||i===fi)&&floorBox(f))vis.push(f);});
+  /* katlar üst üste değil yan yana ya da arka arkaya: alt kat kapanmasın */
+  var fbs=vis.map(floorBox),sw=0,mw=0,sd=0,md=0,zo=0;
+  fbs.forEach(function(b){var w=b.x1-b.x0,d=b.y1-b.y0;sw+=w+1.8;sd+=d+2.6;mw=Math.max(mw,w);md=Math.max(md,d);});
+  var stack=vis.length>1&&Math.max(mw/1.3,sd*.85)<Math.max(sw/1.3,md*.85);
+  vis.forEach(function(f){
+    var fb=floorBox(f),ox,oy;
+    if(stack){ox=-(fb.x0+fb.x1)/2;oy=zo-fb.y1;zo-=fb.y1-fb.y0+2.6;}
+    else{ox=xo-fb.x0;oy=-fb.y1;xo+=fb.x1-fb.x0+1.8;}
     f.rooms.forEach(function(rm,ri){
-      var sh=new THREE.Shape();
-      rm.p.forEach(function(q,i){i?sh.lineTo(q.x-cx,q.y-cy):sh.moveTo(q.x-cx,q.y-cy);});
-      var geo=new THREE.ExtrudeGeometry(sh,{depth:0.08,bevelEnabled:false});geo.rotateX(Math.PI/2);
-      var fl=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({
-        map:mkTex(TEXOF[rm.t]||"wood"),
-        color:(colorMode==="tip"?0xFFFFFF:hex2int(roomHex(rm,ri))),
-        side:THREE.DoubleSide}));
-      fl.position.y=yb;grp.add(fl);
-      if(rm.t!=="bahce")for(var i=0;i<rm.p.length;i++){
-        var a=rm.p[i],c2=rm.p[(i+1)%rm.p.length];
-        var dx=c2.x-a.x,dy=c2.y-a.y,len=Math.sqrt(dx*dx+dy*dy);
-        if(len<0.05)continue;
-        var key=edgeKey(a,c2);
-        if(wallSeen[key])continue;      /* ortak duvarı iki kez çizme */
-        wallSeen[key]=true;
-        var ang=Math.atan2(dy,dx);
-        keepSpans(a,c2,len,f.items).forEach(function(sp){
-          var segLen=(sp[1]-sp[0])*len;
-          if(segLen<0.06)return;
-          var mt=(sp[0]+sp[1])/2;
-          var mx=a.x+dx*mt, my=a.y+dy*mt;
-          var wl=new THREE.Mesh(new THREE.BoxGeometry(segLen,WALL_H,TH),
-            new THREE.MeshLambertMaterial({color:0x97938A}));
-          wl.position.set(mx-cx,yb+WALL_H/2,my-cy);
-          wl.rotation.y=-ang; grp.add(wl);
-        });
-        /* pencere varsa boşluğa saydam panel koy */
-        gapSpans(a,c2,len,f.items,"pencere").forEach(function(sp){
-          var segLen=(sp[1]-sp[0])*len; if(segLen<0.1)return;
-          var mt=(sp[0]+sp[1])/2, mx=a.x+dx*mt, my=a.y+dy*mt;
-          var ph2=WALL_H-0.35;
-          var pn=new THREE.Mesh(new THREE.BoxGeometry(segLen,ph2,TH*0.6),
-            new THREE.MeshLambertMaterial({color:0xBBD3DC,transparent:true,opacity:0.55}));
-          pn.position.set(mx-cx,yb+0.35+ph2/2,my-cy);
-          pn.rotation.y=-ang; grp.add(pn);
-        });
-      }
+      var sh=new THREE.Shape();rm.p.forEach(function(q,i){i?sh.lineTo(q.x,q.y):sh.moveTo(q.x,q.y);});
+      var geo=new THREE.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:false});geo.rotateX(Math.PI/2);
+      var fm=new THREE.MeshStandardMaterial({map:mkTex(TEXOF[rm.t]||"wood"),roughness:rm.t==="bahce"?1:.62,side:THREE.DoubleSide});
+      if(colorMode==="oda")fm.color.set(roomHex(rm,ri)).convertSRGBToLinear();
+      var fl=new THREE.Mesh(geo,[fm,M("counter")]);
+      fl.position.set(ox,rm.t==="bahce"?-.03:0,oy);fl.receiveShadow=true;fl.castShadow=true;grp.add(fl);
       lno++;legendData.push({no:lno,n:rm.n,a:area(rm.p),f:f.n,t:rm.t});
-      var sp0=labelSpot(rm.p),ct=sp0?sp0.p:centroid(rm.p);
-      var sp=(labelMode==="name")
-        ? nameMarker(rm.n,area(rm.p),sp0?sp0.r*2:Math.sqrt(area(rm.p)),showArea)
-        : numberMarker(lno);
-      sp.position.set(ct.x-cx,yb+0.14,ct.y-cy);grp.add(sp);
+      var sp=labelSpot(rm.p),c=sp?freeSpot(rm,f,sp):centroid(rm.p);
+      labels.push({no:lno,n:rm.n,a:area(rm.p),x:c.x+ox,y:.35,z:c.y+oy,r:sp?sp.r:1});
     });
+    buildWalls(f,ox,oy,grp);
     f.items.forEach(function(it){
-      addItem(it,cx,cy,yb);
-      if(it.k==="kapi")grp.add(doorArc(it,cx,cy,yb));
+      var g;
+      if(it.k==="kapi")g=doorLeaf();
+      else if(isOpen(it.k)||!showFurn)return;
+      else g=furnGroup(it.k,WALL_H);
+      var o=new THREE.Group();o.add(g);o.position.set(it.x+ox,it.k==="agac"||it.k==="araba"||it.k==="cit"?-.03:0,it.y+oy);
+      o.rotation.y=-it.r;if(it.m)o.scale.x=-1;grp.add(o);
     });
+    if(vis.length>1)labels.push({title:f.n,x:(fb.x1-fb.x0)/2+fb.x0+ox,y:0,z:fb.y1+oy+.85});
   });
   renderLegend();
-  planW=b.x1-b.x0;planD=b.y1-b.y0;
-  var bb=new THREE.Box3().setFromObject(grp);
-  if(isFinite(bb.min.x)){
-    var sph=bb.getBoundingSphere(new THREE.Sphere());
-    sceneR=Math.max(sph.radius,3);
-    tgt.set(sph.center.x,sph.center.y,sph.center.z);
-    var r0=wrap.getBoundingClientRect();
-    rad=fitDist(sceneR,(r0.width||600)/(r0.height||400));
-  }
-  size3d();
+  box3=null;
+  if(vis.length){
+    box3=new THREE.Box3().setFromObject(grp);
+    if(vis.length>1)labels.forEach(function(l){if(l.title)box3.max.z=Math.max(box3.max.z,l.z+.5);});
+    var gs=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.ShadowMaterial({opacity:.3}));
+    gs.rotation.x=-Math.PI/2;gs.position.y=-.17;gs.receiveShadow=true;grp.add(gs);
+  }else if(ren){ren.setClearColor(PAPER,1);ren.setRenderTarget(null);ren.clear();octx.clearRect(0,0,ovl.width,ovl.height);}
+  touch3d();autosave();
+}
+
+/* ---------- 2D plan için eşyanın tepeden küçük resmi ---------- */
+var SPR={};
+function sprite(k){
+  if(SPR[k]!==undefined)return SPR[k];
+  if(!ren)return null;
+  var cat=byKey(k),px=110,w=Math.max(8,Math.round((cat.w+.1)*px)),h=Math.max(8,Math.round((cat.d+.1)*px));
+  var sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x999999,.95));
+  var l=new THREE.DirectionalLight(0xffffff,.55);l.position.set(-3,6,-2);sc.add(l);sc.add(furnGroup(k,0));
+  var oc=new THREE.OrthographicCamera(-(cat.w+.1)/2,(cat.w+.1)/2,(cat.d+.1)/2,-(cat.d+.1)/2,.1,30);
+  oc.up.set(0,0,-1);oc.position.set(0,12,0);oc.lookAt(0,0,0);
+  var rt=new THREE.WebGLRenderTarget(w*2,h*2);rt.texture.encoding=THREE.sRGBEncoding;
+  ren.setClearColor(0,0);ren.setRenderTarget(rt);ren.clear();ren.render(sc,oc);
+  var buf=new Uint8Array(w*h*16);ren.readRenderTargetPixels(rt,0,0,w*2,h*2,buf);ren.setRenderTarget(null);rt.dispose();
+  var a=document.createElement("canvas");a.width=w*2;a.height=h*2;var id=a.getContext("2d").createImageData(w*2,h*2);
+  for(var y=0;y<h*2;y++)id.data.set(buf.subarray((h*2-1-y)*w*8,(h*2-y)*w*8),y*w*8);
+  a.getContext("2d").putImageData(id,0,0);
+  var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(a,0,0,w,h);
+  touch3d();return SPR[k]=c;
 }
 
 function renderLegend(){
@@ -1220,33 +1512,117 @@ function renderLegend(){
   legendData.forEach(function(d){
     if(multi&&d.f!==last){h+='<div class="kf">'+d.f+'</div>';last=d.f;}
     h+='<div><span class="no">'+d.no+'</span> '+d.n+
-       (d.a>=1?' · '+d.a.toFixed(1)+' m²':'')+'</div>';
+       (d.a>=1?' · '+d.a.toFixed(1).replace(".",",")+' m²':'')+'</div>';
   });
   el.innerHTML=h;
 }
 
 /* ---------- otomatik döşeme ---------- */
-function autoFurnish(rm){
-  var list=AUTO[rm.t]||[];if(!list.length){err("Bu oda tipi için hazır yerleşim yok.");return;}
-  pushUndo();
-  var b={x0:Infinity,y0:Infinity,x1:-Infinity,y1:-Infinity};
-  rm.p.forEach(function(q){b.x0=Math.min(b.x0,q.x);b.y0=Math.min(b.y0,q.y);
-    b.x1=Math.max(b.x1,q.x);b.y1=Math.max(b.y1,q.y);});
-  var placed=[],n=0;
-  list.forEach(function(k){
-    var cat=byKey(k),best=null;
-    for(var gy=b.y0+0.6;gy<b.y1-0.4;gy+=0.4)for(var gx=b.x0+0.6;gx<b.x1-0.4;gx+=0.4){
-      if(!inPoly({x:gx,y:gy},rm.p))continue;
-      var rr=Math.max(cat.w,cat.d)/2+0.15,ok=true;
-      for(var i=0;i<placed.length;i++){
-        var p=placed[i],dd=Math.hypot(p.x-gx,p.y-gy);
-        if(dd<rr+Math.max(byKey(p.k).w,byKey(p.k).d)/2+0.15){ok=false;break;}}
-      if(ok){best={x:snap(gx),y:snap(gy),k:k};break;}
-    }
-    if(best){placed.push(best);I().push({k:k,x:best.x,y:best.y,r:0});n++;}
+/* w: duvara yasla · opp: karşısına · rel: başka eşyaya göre · free: boş alana · cor: köşeye */
+var AUTO={
+ salon:[["koltuk-takimi","w"],["hali","rel",0,0,1.15,0],["sehpa","rel",0,.35,1.3,0],["tv-unitesi","opp",0],["tv","rel",3,0,-.12,0],["yemek-takimi","free"],["bitki","cor"]],
+ oturma:[["koltuk-takimi","w"],["sehpa","rel",0,.35,1.3,0],["tv-unitesi","opp",0],["tv","rel",2,0,-.12,0],["bitki","cor"]],
+ yatak:[["cift-yatak","w"],["komodin","rel",0,1.12,-.78,0],["komodin","rel",0,-1.12,-.78,0],["gardirop","w"],["bitki","cor"]],
+ cocuk:[["tek-yatak","w"],["gardirop","w"],["calisma-masasi","w"],["sandalye","rel",2,-.1,.5,3.1416]],
+ mutfak:[["mutfak-tezgahi","w"],["buzdolabi","w"],["yemek-masasi","free"],["sandalye","rel",2,-.35,.62,3.1416],["sandalye","rel",2,.35,.62,3.1416],["sandalye","rel",2,-.35,-.62,0],["sandalye","rel",2,.35,-.62,0]],
+ banyo:[["dusakabin","cor"],["klozet","w"],["lavabo","w"]],
+ balkon:[["balkon-masasi","free"],["balkon-sandalye","rel",0,-.72,0,-1.5708],["balkon-sandalye","rel",0,.72,0,1.5708],["bitki","cor"]],
+ bahce:[["agac","cor"],["agac","cor"],["sezlong","free"]],
+ giyinme:[["gardirop","w"],["gardirop","w"]],
+ calisma:[["calisma-masasi","w"],["sandalye","rel",0,-.1,.5,3.1416],["kitaplik","w"],["bitki","cor"]],
+ camasir:[["camasir-makinesi","w"]],
+ kiler:[["kitaplik","w"]],
+ hol:[["bitki","cor"]]
+};
+AUTO.ebeveyn=AUTO.yatak;AUTO.teras=AUTO.balkon;
+var TALL={gardirop:1,buzdolabi:1,kitaplik:1,dusakabin:1,tv:1};
+function corners(it,gr){var c=byKey(it.k),w=c.w/2+(gr||0),d=c.d/2+(gr||0),cs=Math.cos(it.r),sn=Math.sin(it.r);
+  return [[-w,-d],[w,-d],[w,d],[-w,d]].map(function(q){return{x:it.x+q[0]*cs-q[1]*sn,y:it.y+q[0]*sn+q[1]*cs};});}
+function sat(p,q){
+  return ![p,q].some(function(P){return P.some(function(a,i){var b=P[(i+1)%4],nx=b.y-a.y,ny=a.x-b.x,
+    f=function(S){var v=S.map(function(s){return s.x*nx+s.y*ny;});return[Math.min.apply(0,v),Math.max.apply(0,v)];},m=f(p),n=f(q);
+    return m[1]<=n[0]+1e-6||n[1]<=m[0]+1e-6;});});}
+function inward(rm,a,b){var L=Math.hypot(b.x-a.x,b.y-a.y),n={x:-(b.y-a.y)/L,y:(b.x-a.x)/L},m={x:(a.x+b.x)/2+n.x*.05,y:(a.y+b.y)/2+n.y*.05};
+  return inPoly(m,rm.p)?n:{x:-n.x,y:-n.y};}
+function furnishRoom(rm,fl){
+  var list=AUTO[rm.t]||[];if(!list.length)return 0;
+  fl.items=fl.items.filter(function(it){return isOpen(it.k)||it.k==="merdiven"||!inPoly(it,rm.p);});
+  var put=[],block=[],n=0,bb=bboxOf(rm.p),win=[];
+  fl.items.forEach(function(it){
+    if(it.k==="merdiven"){block.push(corners(it,.05));return;}
+    if(!isOpen(it.k))return;
+    var w=byKey(it.k).w/2+.05,cs=Math.cos(it.r),sn=Math.sin(it.r),z=it.k==="pencere"?.35:it.k==="kapi"?.95:.6;
+    var q=[[-w,-z],[w,-z],[w,z],[-w,z]].map(function(p){return{x:it.x+p[0]*cs-p[1]*sn,y:it.y+p[0]*sn+p[1]*cs};});
+    (it.k==="pencere"?win:block).push(q);});
+  function ok(it,gr,ign){
+    var c=corners(it,-.02),e=corners(it,gr||0);
+    for(var i=0;i<4;i++){var a=c[i],b=c[(i+1)%4];
+      if(!inPoly(a,rm.p)||!inPoly({x:(a.x+b.x)/2,y:(a.y+b.y)/2},rm.p))return false;}
+    if(rm.p.some(function(q){return inPoly(q,c);}))return false;
+    if(block.some(function(q){return sat(c,q);}))return false;
+    if(TALL[it.k]&&it.k!=="tv"&&win.some(function(q){return sat(c,q);}))return false;
+    return !put.some(function(o){return o&&o.k!=="hali"&&o!==ign&&sat(e,corners(o,0));});}
+  function walls(k){var cat=byKey(k),out=[];
+    rm.p.forEach(function(a,i){var b=rm.p[(i+1)%rm.p.length],L=Math.hypot(b.x-a.x,b.y-a.y);if(L<cat.w)return;
+      var v=inward(rm,a,b),r=Math.atan2(-v.x,v.y),ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,off=cat.d/2+.1;
+      for(var t=cat.w/2+.1;t<=L-cat.w/2-.1+1e-6;t+=.1)
+        out.push({k:k,x:a.x+ux*t+v.x*off,y:a.y+uy*t+v.y*off,r:r,L:L,mid:Math.abs(t-L/2),end:Math.min(t,L-t)-cat.w/2});});
+    return out;}
+  list.forEach(function(L){
+    var k=L[0],how=L[1],best=null,bs=-1e9;
+    function tryIt(c,s,gr,ign){if(s>bs&&ok(c,gr,ign)){bs=s;best=c;}}
+    if(how==="w"){var big=/yatak|koltuk/.test(k),tvs=k==="koltuk-takimi"?walls("tv-unitesi").filter(function(c){return ok(c,0);}):[];
+      walls(k).forEach(function(c){
+        var room=(function(){var q={k:k,x:c.x-Math.sin(c.r)*.5,y:c.y+Math.cos(c.r)*.5,r:c.r};return inPoly(q,rm.p)?1:0;})();
+        var face=tvs.some(function(t){return Math.cos(t.r-c.r)<-.9&&Math.abs((c.x-t.x)*Math.cos(c.r)+(c.y-t.y)*Math.sin(c.r))<.4;})?3:0;
+        tryIt(c,face+(big?c.L*.6-c.mid*1.6:-c.end*1.2-c.L*.05)+room,.06);});
+    }else if(how==="opp"){var o=put[L[2]];if(o)walls(k).forEach(function(c){
+        var f=Math.cos(c.r-o.r),lx=(c.x-o.x)*Math.cos(o.r)+(c.y-o.y)*Math.sin(o.r);if(f<.2)tryIt(c,-Math.abs(lx)-(f<-.9?0:20),.05);});
+    }else if(how==="rel"){var p=put[L[2]];if(p){var cs=Math.cos(p.r),sn=Math.sin(p.r);
+        var c0={k:k,x:p.x+L[3]*cs-L[4]*sn,y:p.y+L[3]*sn+L[4]*cs,r:p.r+L[5]};
+        if(k==="hali"){best=corners(c0,0).every(function(q){return inPoly(q,rm.p);})?c0:null;}
+        else if(k==="sehpa")tryIt(c0,0,-.02,p);else tryIt(c0,0,-.02,p);}
+    }else if(how==="cor"){var cat=byKey(k);rm.p.forEach(function(q,i){
+        [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(function(s){
+          tryIt({k:k,x:q.x+s[0]*(cat.w/2+.12),y:q.y+s[1]*(cat.d/2+.12),r:k==="dusakabin"?(s[0]>0?(s[1]>0?0:-Math.PI/2):(s[1]>0?Math.PI/2:Math.PI)):0},
+            put.length?Math.min.apply(0,put.filter(Boolean).map(function(o){return Math.hypot(o.x-q.x,o.y-q.y);}).concat([99])):-i,.05);});});
+    }else{var w0=[0,Math.PI/2];
+      for(var y=bb.y0+.3;y<bb.y1;y+=.2)for(var x=bb.x0+.3;x<bb.x1;x+=.2)w0.forEach(function(r){
+        var c={k:k,x:x,y:y,r:r},m=1e9;corners(c,0).forEach(function(q){rm.p.forEach(function(a,i){var b=rm.p[(i+1)%rm.p.length];m=Math.min(m,segDist(q.x,q.y,a.x,a.y,b.x,b.y));});
+          put.forEach(function(o){if(o&&o.k!=="hali")m=Math.min(m,Math.hypot(o.x-q.x,o.y-q.y)-.6);});});
+        if(m>.18)tryIt(c,Math.min(m,.9),.2);});}
+    if(best){best={k:k,x:r2(best.x),y:r2(best.y),r:best.r};fl.items.push(best);n++;}
+    put.push(best);
   });
-  err(n?"":"Oda bu eşyalar için dar kaldı.");
-  renderLists();build3d();draw2d();
+  return n;
+}
+function autoFurnish(rm){
+  if(!(AUTO[rm.t]||[]).length){err("Bu oda tipi için hazır yerleşim yok.");return;}
+  pushUndo();var n=furnishRoom(rm,floors[fi]);sel=R().indexOf(rm);selKind="room";
+  err(n?"":"Oda bu eşyalar için dar kaldı.");renderLists();build3d();draw2d();
+}
+function furnishAll(){
+  if(!floors.some(function(f){return f.rooms.length;})){err("Önce bir oda ekle.");return;}
+  pushUndo();floors.forEach(function(f){f.rooms.forEach(function(rm){furnishRoom(rm,f);});});
+  sel=null;selKind=null;err("");renderLists();build3d();draw2d();
+}
+/* kapı ve pencereyi en yakın duvara oturt; eşyayı duvara sırtından yasla */
+function nearWall(p,max){var best=null;R().forEach(function(rm){rm.p.forEach(function(a,i){
+  var b=rm.p[(i+1)%rm.p.length],L=Math.hypot(b.x-a.x,b.y-a.y);if(L<.2)return;
+  var ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,t=Math.max(0,Math.min(L,(p.x-a.x)*ux+(p.y-a.y)*uy)),x=a.x+ux*t,y=a.y+uy*t,d=Math.hypot(p.x-x,p.y-y);
+  if(d<max&&(!best||d<best.d-.001||(Math.abs(d-best.d)<.001&&inPoly(p,rm.p))))best={d:d,x:x,y:y,ux:ux,uy:uy,t:t,L:L,a:a,rm:rm,b:b};});});return best;}
+var FREEK={hali:1,sehpa:1,bitki:1,"yemek-masasi":1,"yemek-takimi":1,sandalye:1,agac:1,araba:1,"mutfak-adasi":1,"balkon-masasi":1,"balkon-sandalye":1,cit:1,sezlong:1};
+function settle(it,p,fresh){
+  it.x=snap(p.x);it.y=snap(p.y);var c=byKey(it.k),w;
+  if(isOpen(it.k)){w=nearWall(p,.7);if(!w)return;
+    var h=Math.min(c.w/2+.05,w.L/2),t=Math.max(h,Math.min(w.L-h,w.t));
+    it.x=r2(w.a.x+w.ux*t);it.y=r2(w.a.y+w.uy*t);
+    var r=Math.atan2(w.uy,w.ux);if(fresh){var v=inward(w.rm,w.a,w.b);if(-Math.sin(r)*v.x+Math.cos(r)*v.y<0)r+=Math.PI;}
+    else if(Math.cos(r-it.r)<0)r+=Math.PI;it.r=r;return;}
+  if(FREEK[it.k])return;
+  w=nearWall(p,c.d/2+.3);if(!w||!inPoly(p,w.rm.p))return;
+  var n=inward(w.rm,w.a,w.b),rr=Math.atan2(-n.x,n.y);
+  if(fresh||Math.cos(rr-it.r)>.99){it.r=rr;it.x=r2(w.x+n.x*(c.d/2+.1));it.y=r2(w.y+n.y*(c.d/2+.1));}
 }
 
 /* ---------- listeler ---------- */
@@ -1262,6 +1638,9 @@ function renderTabs(){
   document.getElementById("floorName").textContent=floors[fi].n;
 }
 function renderLists(){
+  if(selKind==="room"&&R()[sel]){var eb=bboxOf(R()[sel].p);
+    document.getElementById("ew").value=(eb.x1-eb.x0).toFixed(2).replace(".",",");
+    document.getElementById("ed").value=(eb.y1-eb.y0).toFixed(2).replace(".",",");}
   var bad2=findOverlaps();
   var rl=document.getElementById("rlist");rl.innerHTML="";
   if(!R().length)rl.innerHTML='<li class="empty">Bu katta henüz oda yok.</li>';
@@ -1269,7 +1648,7 @@ function renderLists(){
     var li=document.createElement("li");if(selKind==="room"&&sel===i)li.className="on";
     if(bad2[i])li.classList.add("bad");
     li.innerHTML='<span class="sw" style="background:'+roomHex(rm,i)+'"></span>'+
-      '<span class="nm">'+rm.n+'</span><span class="dm">'+area(rm.p).toFixed(1)+' m²</span>';
+      '<span class="nm">'+rm.n+'</span><span class="dm">'+area(rm.p).toFixed(1).replace(".",",")+' m²</span>';
     var e=document.createElement("button");e.textContent="✎";e.title="Adını değiştir";
     e.setAttribute("aria-label",rm.n+" odasının adını değiştir");
     e.onclick=function(ev){ev.stopPropagation();
@@ -1284,7 +1663,7 @@ function renderLists(){
     rl.appendChild(li);
   });
   var badN=Object.keys(bad2).length;
-  document.getElementById("total").textContent=netOf(R()).toFixed(1)+" m²";
+  document.getElementById("total").textContent=netOf(R()).toFixed(1).replace(".",",")+" m²";
   var wr=document.getElementById("overlapWarn");
   if(wr){
     if(badN){wr.style.display="block";
@@ -1292,14 +1671,14 @@ function renderLists(){
     else wr.style.display="none";
   }
   document.getElementById("grand").textContent=
-    floors.reduce(function(a,f){return a+netOf(f.rooms);},0).toFixed(1)+" m²";
+    floors.reduce(function(a,f){return a+netOf(f.rooms);},0).toFixed(1).replace(".",",")+" m²";
 
   var fl=document.getElementById("flist");fl.innerHTML="";
   if(!I().length)fl.innerHTML='<li class="empty">Bu katta henüz eşya yok.</li>';
   I().forEach(function(it,i){
     var cat=byKey(it.k),li=document.createElement("li");
     if(selKind==="item"&&sel===i)li.className="on";
-    li.innerHTML='<span class="nm">'+cat.l+'</span>'+(missing[it.k]?'<span class="dm">yer tutucu</span>':'');
+    li.innerHTML='<span class="nm">'+cat.l+'</span>';
     var b=document.createElement("button");b.textContent="×";
     b.setAttribute("aria-label",cat.l+" eşyasını sil");
     b.onclick=function(ev){ev.stopPropagation();pushUndo();I().splice(i,1);sel=null;selKind=null;
@@ -1387,11 +1766,11 @@ document.getElementById("rectBtn").onclick=function(){
     var mx=-Infinity,my=Infinity;
     R().forEach(function(rm){rm.p.forEach(function(q){
       mx=Math.max(mx,q.x); my=Math.min(my,q.y);});});
-    x0=snap(mx+0.6); y0=snap(my);
+    x0=r2(mx+0.6); y0=r2(my);
   }
   pushUndo();
   R().push({n:n,t:curType,
-    p:[{x:x0,y:y0},{x:snap(x0+w),y:y0},{x:snap(x0+w),y:snap(y0+d)},{x:x0,y:snap(y0+d)}]});
+    p:[{x:x0,y:y0},{x:r2(x0+w),y:y0},{x:r2(x0+w),y:r2(y0+d)},{x:x0,y:r2(y0+d)}]});
   document.getElementById("rname").value="";
   document.getElementById("rw").value="";document.getElementById("rd").value="";
   sel=R().length-1; selKind="room";
@@ -1404,7 +1783,17 @@ document.getElementById("rectBtn").onclick=function(){
 };
 document.getElementById("rotBtn").onclick=function(){
   if(selKind!=="item"){err("Önce bir eşya seç.");return;}
-  I()[sel].r+=Math.PI/4;err("");draw2d();build3d();};
+  pushUndo();var it=I()[sel];
+  if(isOpen(it.k)){if(it.m)it.r+=Math.PI;it.m=it.m?0:1;}else it.r+=Math.PI/4;
+  err("");draw2d();build3d();};
+document.getElementById("allFurnBtn").onclick=furnishAll;
+document.getElementById("sizeBtn").onclick=function(){
+  if(selKind!=="room"||sel==null){err("Önce planda bir odaya tıkla.");return;}
+  var w=numv("ew"),d=numv("ed");if(!(w>.3)||!(d>.3)){err("En ve boyu metre olarak yaz.");return;}
+  pushUndo();var rm=R()[sel],b=bboxOf(rm.p);
+  rm.p=rm.p.map(function(q){return{x:r2(b.x0+(q.x-b.x0)*w/(b.x1-b.x0)),y:r2(b.y0+(q.y-b.y0)*d/(b.y1-b.y0))};});
+  err("");renderLists();build3d();fit2d();
+};
 document.getElementById("autoBtn").onclick=function(){
   if(selKind!=="room"){err("Önce bir oda seç.");return;}
   autoFurnish(R()[sel]);};
@@ -1436,14 +1825,14 @@ document.getElementById("rotRoomBtn").onclick=function(){
   pushUndo();
   var rm=R()[sel], c=roomCenter(rm.p);
   rm.p=rm.p.map(function(q){
-    return {x:snap(c.x-(q.y-c.y)), y:snap(c.y+(q.x-c.x))};});
+    return {x:r2(c.x-(q.y-c.y)), y:r2(c.y+(q.x-c.x))};});
   err("");renderLists();build3d();fit2d();
 };
 document.getElementById("mirrorBtn").onclick=function(){
   if(selKind!=="room"||sel==null){err("Önce bir oda seç.");return;}
   pushUndo();
   var rm=R()[sel], c=roomCenter(rm.p);
-  rm.p=rm.p.map(function(q){return {x:snap(2*c.x-q.x), y:q.y};}).reverse();
+  rm.p=rm.p.map(function(q){return {x:r2(2*c.x-q.x), y:q.y};}).reverse();
   err("");renderLists();build3d();fit2d();
 };
 document.getElementById("retypeBtn").onclick=function(){
@@ -1477,13 +1866,13 @@ document.getElementById("notchBtn").onclick=function(){
   if(w>=W2||d>=D2){err("Çıkıntı odadan küçük olmalı.");return;}
   var x0=b.x0,y0=b.y0,x1=b.x1,y1=b.y1,P;
   if(curNotch==="sag-ust")
-    P=[{x:x0,y:y0},{x:snap(x1-w),y:y0},{x:snap(x1-w),y:snap(y0+d)},{x:x1,y:snap(y0+d)},{x:x1,y:y1},{x:x0,y:y1}];
+    P=[{x:x0,y:y0},{x:r2(x1-w),y:y0},{x:r2(x1-w),y:r2(y0+d)},{x:x1,y:r2(y0+d)},{x:x1,y:y1},{x:x0,y:y1}];
   else if(curNotch==="sol-ust")
-    P=[{x:snap(x0+w),y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1},{x:x0,y:snap(y0+d)},{x:snap(x0+w),y:snap(y0+d)}];
+    P=[{x:r2(x0+w),y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1},{x:x0,y:r2(y0+d)},{x:r2(x0+w),y:r2(y0+d)}];
   else if(curNotch==="sag-alt")
-    P=[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:snap(y1-d)},{x:snap(x1-w),y:snap(y1-d)},{x:snap(x1-w),y:y1},{x:x0,y:y1}];
+    P=[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:r2(y1-d)},{x:r2(x1-w),y:r2(y1-d)},{x:r2(x1-w),y:y1},{x:x0,y:y1}];
   else
-    P=[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:snap(x0+w),y:y1},{x:snap(x0+w),y:snap(y1-d)},{x:x0,y:snap(y1-d)}];
+    P=[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:r2(x0+w),y:y1},{x:r2(x0+w),y:r2(y1-d)},{x:x0,y:r2(y1-d)}];
   pushUndo(); rm.p=P; err("");
   var ok=document.getElementById("okMsg");
   if(ok){ok.style.display="block";
@@ -1505,17 +1894,19 @@ document.getElementById("cycleColorBtn").onclick=function(){
   err(""); renderLists(); draw2d(); build3d();
 };
 document.getElementById("allChk").onchange=function(){build3d();};
+document.getElementById("furnChk").onchange=function(){showFurn=this.checked;build3d();};
 document.getElementById("topBtn").onclick=function(){
   topView=!topView;
   this.setAttribute("aria-pressed",String(topView));
-  this.textContent=topView?"İzometrik görünüm":"Üstten görünüm";
-  size3d();
+  this.textContent=topView?"Eğik görünüm":"Üstten görünüm";
+  zoom=1;touch3d();
 };
 document.getElementById("clearBtn").onclick=function(){
   if(!confirm("Tüm katlar, odalar ve eşyalar silinecek. Emin misin?"))return;
   pushUndo();
   floors=[{n:"Zemin kat",rooms:[],items:[]}];fi=0;draft=[];sel=null;selKind=null;err("");
   renderTabs();renderLists();build3d();fit2d();};
+document.getElementById("projName").addEventListener("input",function(){autosave();});
 document.getElementById("rname").addEventListener("input",function(){err("");});
 
 function armUI(){
@@ -1535,7 +1926,7 @@ CATALOG.forEach(function(it){var o=document.createElement("option");o.value=it.k
 fs.onchange=function(){placeArmed=true;err("");armUI();};
 
 document.getElementById("saveBtn").onclick=function(){
-  var blob=new Blob([JSON.stringify({v:5,name:val("projName"),colorMode:colorMode,showArea:showArea,floors:floors},null,1)],{type:"application/json"});
+  var blob=new Blob([JSON.stringify(projObj(),null,1)],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download=fileBase()+".json";a.click();};
 document.getElementById("loadBtn").onclick=function(){document.getElementById("fileIn").click();};
@@ -1544,15 +1935,7 @@ document.getElementById("fileIn").onchange=function(e){
   var rd=new FileReader();
   rd.onload=function(){
     try{
-      var d=JSON.parse(rd.result);
-      if(!d.floors||!d.floors.length)throw 0;
-      floors=d.floors;fi=0;draft=[];sel=null;selKind=null;err("");
-      document.getElementById("projName").value=d.name||"";
-      colorMode=d.colorMode||"tip";
-      showArea=(d.showArea!==false);
-      document.getElementById("multiColorChk").checked=(colorMode==="oda");
-      document.getElementById("areaChk").checked=showArea;
-      renderTabs();renderLists();build3d();fit2d();
+      var d=JSON.parse(rd.result);pushUndo();applyProj(d);
     }catch(x){err("Dosya okunamadı. Bu araçtan kaydedilmiş bir proje dosyası seç.");}
   };
   rd.readAsText(f);e.target.value="";
@@ -1562,31 +1945,58 @@ document.getElementById("sampleBtn").onclick=function(){
   pushUndo();
   floors=[
    {n:"Zemin kat",rooms:[
-     {n:"Salon",t:"salon",p:[{x:0,y:0},{x:4.2,y:0},{x:4.2,y:3.2},{x:5.8,y:3.2},{x:5.8,y:5.4},{x:0,y:5.4}]},
-     {n:"Mutfak",t:"mutfak",p:[{x:0,y:5.4},{x:4.2,y:5.4},{x:4.2,y:8.4},{x:0,y:8.4}]},
-     {n:"Hol",t:"hol",p:[{x:4.2,y:0},{x:5.8,y:0},{x:5.8,y:3.2},{x:4.2,y:3.2}]},
-     {n:"WC",t:"banyo",p:[{x:5.8,y:0},{x:8.0,y:0},{x:8.0,y:2.0},{x:5.8,y:2.0}]},
-     {n:"Yatak odası",t:"yatak",p:[{x:5.8,y:5.4},{x:10.2,y:5.4},{x:10.2,y:8.4},{x:5.8,y:8.4}]},
-     {n:"Bahçe",t:"bahce",p:[{x:-4.5,y:-1.6},{x:0,y:-1.6},{x:0,y:8.4},{x:-4.5,y:8.4}]},
-     {n:"Balkon",t:"balkon",p:[{x:0,y:-1.6},{x:4.2,y:-1.6},{x:4.2,y:0},{x:0,y:0}]}
+     {n:"Salon",t:"salon",p:[{x:0,y:0},{x:5.6,y:0},{x:5.6,y:5.2},{x:0,y:5.2}]},
+     {n:"Mutfak",t:"mutfak",p:[{x:0,y:5.2},{x:3.6,y:5.2},{x:3.6,y:8.6},{x:0,y:8.6}]},
+     {n:"Hol",t:"hol",p:[{x:5.6,y:0},{x:7.8,y:0},{x:7.8,y:6.4},{x:3.6,y:6.4},{x:3.6,y:5.2},{x:5.6,y:5.2}]},
+     {n:"WC",t:"banyo",p:[{x:3.6,y:6.4},{x:5.6,y:6.4},{x:5.6,y:8.6},{x:3.6,y:8.6}]},
+     {n:"Kiler",t:"kiler",p:[{x:5.6,y:6.4},{x:7.4,y:6.4},{x:7.4,y:8.6},{x:5.6,y:8.6}]},
+     {n:"Misafir odası",t:"yatak",p:[{x:7.8,y:0},{x:11.6,y:0},{x:11.6,y:5.2},{x:7.8,y:5.2}]},
+     {n:"Çalışma odası",t:"calisma",p:[{x:7.8,y:5.2},{x:11.6,y:5.2},{x:11.6,y:8.6},{x:7.4,y:8.6},{x:7.4,y:6.4},{x:7.8,y:6.4}]},
+     {n:"Bahçe",t:"bahce",p:[{x:-4,y:-1.6},{x:0,y:-1.6},{x:0,y:8.6},{x:-4,y:8.6}]},
+     {n:"Balkon",t:"balkon",p:[{x:0,y:-1.6},{x:5.6,y:-1.6},{x:5.6,y:0},{x:0,y:0}]}
    ],items:[
-     {k:"koltuk-takimi",x:1.6,y:2.2,r:0},{k:"sehpa",x:1.6,y:3.6,r:0},
-     {k:"tv-unitesi",x:1.6,y:4.9,r:0},{k:"yemek-masasi",x:2.1,y:6.8,r:0},
-     {k:"mutfak-tezgahi",x:0.6,y:6.0,r:Math.PI/2},
-     {k:"merdiven",x:6.9,y:3.9,r:0},{k:"kapi",x:5.0,y:0,r:0},
-     {k:"pencere",x:2.1,y:-1.6,r:0},{k:"agac",x:-2.4,y:2.0,r:0},{k:"agac",x:-2.4,y:6.0,r:0}
+     {k:"kapi",x:6.15,y:0,r:0},
+     {k:"merdiven",x:7.2,y:2.0,r:0},
+     {k:"gecis",x:5.6,y:4.3,r:Math.PI/2},
+     {k:"kapi",x:3.6,y:5.8,r:Math.PI/2},
+     {k:"kapi",x:4.6,y:6.4,r:0},
+     {k:"kapi",x:6.5,y:6.4,r:0},
+     {k:"kapi",x:7.8,y:4.5,r:-Math.PI/2},
+     {k:"kapi",x:7.8,y:5.8,r:-Math.PI/2,m:1},
+     {k:"balkon-kapisi",x:2.8,y:0,r:0},
+     {k:"pencere",x:0,y:2.6,r:Math.PI/2},
+     {k:"pencere",x:0,y:7,r:Math.PI/2},
+     {k:"pencere",x:9.7,y:0,r:0},
+     {k:"pencere",x:11.6,y:6.9,r:Math.PI/2},
+     {k:"pencere",x:4.6,y:8.6,r:0}
    ]},
    {n:"1. kat",rooms:[
-     {n:"Ebeveyn yatak odası",t:"yatak",p:[{x:0,y:0},{x:5.0,y:0},{x:5.0,y:4.4},{x:0,y:4.4}]},
-     {n:"Çocuk odası",t:"yatak",p:[{x:5.8,y:5.4},{x:10.2,y:5.4},{x:10.2,y:8.4},{x:5.8,y:8.4}]},
-     {n:"Banyo",t:"banyo",p:[{x:0,y:5.4},{x:4.2,y:5.4},{x:4.2,y:8.4},{x:0,y:8.4}]},
-     {n:"Hol",t:"hol",p:[{x:5.0,y:0},{x:8.0,y:0},{x:8.0,y:5.4},{x:0,y:5.4},{x:0,y:4.4},{x:5.0,y:4.4}]}
+     {n:"Ebeveyn odası",t:"ebeveyn",p:[{x:0,y:0},{x:5.6,y:0},{x:5.6,y:4.4},{x:0,y:4.4}]},
+     {n:"Giyinme",t:"giyinme",p:[{x:0,y:4.4},{x:2.6,y:4.4},{x:2.6,y:6.4},{x:0,y:6.4}]},
+     {n:"Ebeveyn banyosu",t:"banyo",p:[{x:2.6,y:4.4},{x:5.6,y:4.4},{x:5.6,y:6.4},{x:2.6,y:6.4}]},
+     {n:"Oturma odası",t:"oturma",p:[{x:0,y:6.4},{x:5.6,y:6.4},{x:5.6,y:10},{x:0,y:10}]},
+     {n:"Hol",t:"hol",p:[{x:5.6,y:0},{x:7.8,y:0},{x:7.8,y:10},{x:5.6,y:10}]},
+     {n:"Çocuk odası",t:"cocuk",p:[{x:7.8,y:0},{x:11.6,y:0},{x:11.6,y:4.6},{x:7.8,y:4.6}]},
+     {n:"Banyo",t:"banyo",p:[{x:7.8,y:4.6},{x:11.6,y:4.6},{x:11.6,y:6.8},{x:7.8,y:6.8}]},
+     {n:"Teras",t:"teras",p:[{x:7.8,y:6.8},{x:11.6,y:6.8},{x:11.6,y:10},{x:7.8,y:10}]}
    ],items:[
-     {k:"cift-yatak",x:2.4,y:1.8,r:0},{k:"gardirop",x:4.5,y:3.2,r:Math.PI/2},
-     {k:"tek-yatak",x:7.4,y:6.6,r:0},{k:"kuvet",x:1.2,y:6.2,r:0},
-     {k:"klozet",x:3.6,y:7.6,r:0},{k:"merdiven",x:6.9,y:3.9,r:0}
+     {k:"merdiven",x:7.2,y:2.0,r:0},
+     {k:"kapi",x:5.6,y:3.7,r:Math.PI/2},
+     {k:"kapi",x:1.3,y:4.4,r:0},
+     {k:"kapi",x:3.5,y:4.4,r:0},
+     {k:"gecis",x:5.6,y:8.0,r:Math.PI/2},
+     {k:"kapi",x:7.8,y:4.0,r:-Math.PI/2},
+     {k:"kapi",x:7.8,y:5.4,r:-Math.PI/2},
+     {k:"balkon-kapisi",x:7.8,y:8.4,r:Math.PI/2},
+     {k:"pencere",x:2.8,y:0,r:0},
+     {k:"pencere",x:0,y:8.2,r:Math.PI/2},
+     {k:"pencere",x:2.8,y:10,r:0},
+     {k:"pencere",x:9.7,y:0,r:0},
+     {k:"pencere",x:11.6,y:5.7,r:Math.PI/2},
+     {k:"pencere",x:6.7,y:10,r:0}
    ]}
   ];
+  floors.forEach(function(f){f.rooms.forEach(function(rm){furnishRoom(rm,f);});});
   fi=0;draft=[];sel=null;selKind=null;err("");
   renderTabs();renderLists();build3d();fit2d();
 };
@@ -1629,122 +2039,103 @@ document.getElementById("bLogo").onchange=function(e){
 document.getElementById("logoClr").onclick=function(){
   logoData=null;logoImg=null;document.getElementById("bLogo").value="";saveBrand();err("");};
 
-function renderTo(W,H,fill){
-  fill=fill||1;
-  var oldR=sceneR; sceneR=sceneR*fill;
-  size3d(W,H);
-  if(!topView){
-    var r2=fitDist(sceneR,W/H);
-    cam.position.set(tgt.x+r2*Math.sin(ph)*Math.sin(th),
-                     tgt.y+r2*Math.cos(ph),
-                     tgt.z+r2*Math.sin(ph)*Math.cos(th));
-    cam.lookAt(tgt); ren.render(scene,cam);
-  }else{
-    ortho.position.set(tgt.x,tgt.y+60,tgt.z+0.001);
-    ortho.up.set(0,0,-1);ortho.lookAt(tgt.x,tgt.y,tgt.z);
-    ren.render(scene,ortho);
+/* ---------- görsel üretimi: yüksek kaliteli ışık birikimi ---------- */
+function shoot(W,H,pad,kind,scale,btn,done){
+  if(exporting)return;
+  exporting=true;var txt=btn.textContent;btn.disabled=true;
+  ren.setPixelRatio(1);ren.setSize(W,H,false);setRTs(W,H);
+  var c=frame(W/H,pad,1),i=0;
+  function fin(){
+    if(HQ)present();else drawFast(c);
+    var o=document.createElement("canvas");o.width=W;o.height=H;var g=o.getContext("2d");
+    g.drawImage(ren.domElement,0,0,W,H);drawLabels2(g,W,H,c,scale,kind);
+    exporting=false;btn.disabled=false;btn.textContent=txt;size3d();done(o);}
+  function step(){
+    try{
+      if(!HQ)return fin();
+      var t=performance.now();
+      while(i<EXP_N&&performance.now()-t<60){addSample(c,i,W,H);i++;}
+      btn.textContent="Hazırlanıyor… %"+Math.round(i/EXP_N*100);
+      if(i<EXP_N)setTimeout(step,0);else fin();
+    }catch(x){exporting=false;btn.disabled=false;btn.textContent=txt;size3d();err("Görsel üretilemedi, tekrar dene.");}
   }
-  var d=ren.domElement.toDataURL("image/png");
-  sceneR=oldR; size3d(); return d;
+  setTimeout(step,30);
 }
+function drawLabels2(g,W,H,c,s,kind){
+  if(kind==="name"){drawLabels(g,W,H,c,s,"name");return;}
+  var o=document.createElement("canvas");o.width=W;o.height=H;drawLabels(o.getContext("2d"),W,H,c,s,"no");g.drawImage(o,0,0);}
+function save(c,suffix){c.toBlob(function(b){var a=document.createElement("a");a.download=fileBase()+suffix+".png";
+  a.href=URL.createObjectURL(b);document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},20000);},"image/png");}
+function totals(){return{t:floors.reduce(function(a,f){return a+netOf(f.rooms);},0),
+  n:floors.reduce(function(a,f){return a+f.rooms.length;},0)};}
+function noteText(){var s=[];if(showArea)s.push("Ölçüler yaklaşıktır, resmi metrekare için tapu ve proje esas alınmalıdır.");
+  if(showFurn&&floors.some(function(f){return f.items.some(function(i){return !isOpen(i.k);});}))s.push("Eşyalar temsilidir.");return s.join(" ");}
 
-/* İLAN SÜRÜMÜ — yatay, tam ekran, sadece plan */
+/* İLAN SÜRÜMÜ — yatay, marka ve iletişim bilgisi yok */
 function exportIlan(){
   if(!floors.some(function(f){return f.rooms.length;})){err("Önce bir oda çiz.");return;}
   err("");
   var W=1600,H=1200;
-  labelMode="name"; build3d();
-  var shot=renderTo(W,H,0.84);
-  labelMode="no"; build3d();
-  var img=new Image();
-  img.onload=function(){
-    var c=document.createElement("canvas");c.width=W;c.height=H;
-    var g=c.getContext("2d");
-    g.fillStyle="#F4F2ED";g.fillRect(0,0,W,H);
-    g.drawImage(img,0,0,W,H);
-
-    var t=floors.reduce(function(a2,f){return a2+netOf(f.rooms);},0);
-    var nr=floors.reduce(function(a2,f){return a2+f.rooms.length;},0);
-    var big="Toplam net alan  "+t.toFixed(1)+" m²";
-    var sub=nr+" hacim · "+floors.length+" kat";
-    var note="Ölçüler yaklaşıktır. Resmi metrekare için tapu ve proje esas alınmalıdır.";
-    g.font="600 46px "+FONT_MONO; var bw1=g.measureText(big).width;
-    g.font="400 28px "+FONT_UI;   var bw2=g.measureText(sub).width;
-    g.font="400 22px "+FONT_UI;   var bw3=g.measureText(note).width;
-    var pw=Math.max(bw1,bw2,bw3)+56, phh=170, px=52, py=H-phh-46;
-    g.fillStyle="rgba(250,248,244,0.90)";
-    if(g.roundRect){g.beginPath();g.roundRect(px,py,pw,phh,10);g.fill();
-      g.strokeStyle="rgba(120,116,108,0.28)";g.lineWidth=2;g.stroke();}
-    else g.fillRect(px,py,pw,phh);
-    g.textBaseline="top";
-    g.fillStyle="#1B1A17";g.font="600 46px "+FONT_MONO;g.fillText(big,px+28,py+22);
-    g.fillStyle="#55524B";g.font="400 28px "+FONT_UI;g.fillText(sub,px+28,py+82);
-    g.fillStyle="#8A867E";g.font="400 22px "+FONT_UI;g.fillText(note,px+28,py+126);
-    g.textBaseline="alphabetic";
-
-    var a=document.createElement("a");
-    a.download=fileBase()+"-ilan.png";a.href=c.toDataURL("image/png");a.click();
-  };
-  img.src=shot;
+  shoot(W,H,{t:.035,b:showArea?.105:.05,l:.03,r:.03},"name",1.5,document.getElementById("pngBtn"),function(c){
+    var g=c.getContext("2d"),q=totals(),note=noteText();
+    g.textAlign="center";
+    if(showArea){g.fillStyle="#1B1A17";g.font="600 32px "+FONT_UI;
+      g.fillText("Toplam net alan "+tr1(q.t)+" m²  ·  "+q.n+" bölüm"+(floors.length>1?"  ·  "+floors.length+" kat":""),W/2,H-58);}
+    if(note){g.fillStyle="#7A766E";g.font="400 20px "+FONT_UI;g.fillText(note,W/2,H-24);}
+    save(c,"-ilan");});
 }
-
 /* PAYLAŞIM SÜRÜMÜ — dikey, künye ve oda listesiyle */
 function exportPaylasim(){
   if(!floors.some(function(f){return f.rooms.length;})){err("Önce bir oda çiz.");return;}
   err("");
-  var W=1080,H=1350,IH=800,PAD=70;
-  var shot=renderTo(W,IH);
-  var img=new Image();
-  img.onload=function(){
-    var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d");
-    g.fillStyle="#F4F2ED";g.fillRect(0,0,W,H);g.drawImage(img,0,122,W,IH);
-
-    g.fillStyle="#1B1A17";g.font="600 52px "+FONT_UI;
-    g.fillText(val("projName")||(floors.length>1?"Dubleks kat planı":"Kat planı"),PAD,100);
-    g.textAlign="right";g.fillStyle="#8F8B81";g.font="500 30px "+FONT_UI;
-    g.fillText("3dkatplan.com",W-PAD,100);g.textAlign="left";
-
-    var LY=958,cols=legendData.length>6?2:1, colW=(W-PAD*2)/cols;
+  var W=1080,H=1350,IH=790,PAD=64;
+  shoot(W,IH,{t:.03,b:.03,l:.03,r:.03},"no",1.6,document.getElementById("pngBrandBtn"),function(im){
+    var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d"),q=totals();
+    g.fillStyle="#F4F2ED";g.fillRect(0,0,W,H);g.drawImage(im,0,118);
+    var ti=val("projName")||(floors.length>1?"Dubleks kat planı":"Kat planı"),fz=50;
+    g.fillStyle="#1B1A17";do{g.font="600 "+fz+"px "+FONT_UI;fz-=2;}while(g.measureText(ti).width>W-PAD*2-230&&fz>26);
+    g.fillText(ti,PAD,92);
+    g.textAlign="right";g.fillStyle="#8F8B81";g.font="500 28px "+FONT_UI;g.fillText("3dkatplan.com",W-PAD,92);g.textAlign="left";
+    var n=legendData.length,cols=n>12?3:n>5?2:1,rows=Math.ceil(n/cols),lh=Math.min(36,206/rows),fs=Math.min(25,lh*.74),cw=(W-PAD*2+30)/cols;
     legendData.forEach(function(d,i){
-      var cxi=i%cols, ryi=Math.floor(i/cols);
-      var x=PAD+cxi*colW, y=LY+ryi*33;
-      g.fillStyle="#1F4E5F";g.font="600 26px "+FONT_UI;g.fillText(String(d.no),x,y);
-      g.fillStyle="#1B1A17";g.font="400 26px "+FONT_UI;g.fillText(d.n,x+34,y);
-      g.fillStyle="#5C5952";g.font="400 24px "+FONT_MONO;
-      g.textAlign="right";g.fillText(d.a.toFixed(1)+" m²",x+colW-40,y);g.textAlign="left";
-    });
-
-    var t=floors.reduce(function(a,f){return a+netOf(f.rooms);},0);
-    var nr=floors.reduce(function(a,f){return a+f.rooms.length;},0);
-    g.strokeStyle="#DCD7CD";g.lineWidth=2;
-    g.beginPath();g.moveTo(PAD,1148);g.lineTo(W-PAD,1148);g.stroke();
-    g.fillStyle="#1B1A17";g.font="500 38px "+FONT_MONO;
-    g.fillText(t.toFixed(1)+" m² net  ·  "+nr+" hacim  ·  "+floors.length+" kat",PAD,1194);
-    g.fillStyle="#8A867E";g.font="400 21px "+FONT_UI;
-    g.fillText("Ölçüler yaklaşıktır. Resmi metrekare için tapu ve proje esas alınmalıdır.",PAD,1222);
-
-    var on=document.getElementById("brandOn").checked;
-    var nm=val("bName"),tel=val("bPhone"),ofs=val("bOffice");
-    if(on){
-      var y=1242;
-      if(nm){g.fillStyle="#1B1A17";g.font="600 36px "+FONT_UI;g.fillText(nm,PAD,y);y+=46;}
-      var l2=[ofs,tel].filter(Boolean).join("  ·  ");
-      if(l2){g.fillStyle="#5C5952";g.font="400 30px "+FONT_UI;g.fillText(l2,PAD,y);}
-      if(logoImg&&logoImg.width){
-        var BW=170,BH=96,bx=W-PAD-BW,by=1180;
-        var sc=Math.min(BW/logoImg.width,BH/logoImg.height);
-        g.drawImage(logoImg,bx+(BW-logoImg.width*sc)/2,by+(BH-logoImg.height*sc)/2,
-                    logoImg.width*sc,logoImg.height*sc);
-      }
+      var x=PAD+Math.floor(i/rows)*cw,y=944+(i%rows)*lh,num=fs*1.7;
+      g.fillStyle="#1F4E5F";g.font="600 "+fs+"px "+FONT_UI;g.fillText(String(d.no),x,y);
+      var at=showArea?tr1(d.a)+" m²":"",aw=0;if(at){g.font="400 "+fs*.92+"px "+FONT_UI;aw=g.measureText(at).width;
+        g.fillStyle="#5C5952";g.fillText(at,x+cw-30-aw,y);}
+      var nm=d.n,nf=fs;g.font="400 "+nf+"px "+FONT_UI;while(nf>fs*.68&&g.measureText(nm).width>cw-30-num-aw-10){nf-=.5;g.font="400 "+nf+"px "+FONT_UI;}while(nm.length>3&&g.measureText(nm).width>cw-30-num-aw-10)nm=nm.slice(0,-2)+"…";
+      g.fillStyle="#1B1A17";g.fillText(nm,x+num,y);});
+    g.strokeStyle="#DCD7CD";g.lineWidth=2;g.beginPath();g.moveTo(PAD,1146);g.lineTo(W-PAD,1146);g.stroke();
+    g.fillStyle="#1B1A17";g.font="600 34px "+FONT_UI;
+    g.fillText((showArea?tr1(q.t)+" m² net  ·  ":"")+q.n+" bölüm"+(floors.length>1?"  ·  "+floors.length+" kat":""),PAD,1190);
+    g.fillStyle="#7A766E";g.font="400 19px "+FONT_UI;g.fillText(noteText(),PAD,1220);
+    if(document.getElementById("brandOn").checked){
+      var nm2=val("bName"),l2=[val("bOffice"),val("bPhone")].filter(Boolean).join("  ·  ");
+      if(nm2){g.fillStyle="#1B1A17";g.font="600 32px "+FONT_UI;g.fillText(nm2,PAD,1264);}
+      if(l2){g.fillStyle="#5C5952";g.font="400 26px "+FONT_UI;g.fillText(l2,PAD,nm2?1298:1270);}
+      if(logoImg&&logoImg.width){var BW=190,BH=92,sc=Math.min(BW/logoImg.width,BH/logoImg.height);
+        g.drawImage(logoImg,W-PAD-logoImg.width*sc,1234+(BH-logoImg.height*sc)/2,logoImg.width*sc,logoImg.height*sc);}
     }
-    g.fillStyle="#8F8B81";g.font="400 24px "+FONT_UI;
-    g.fillText("3dkatplan.com · armagankocabas.com",PAD,1318);
-
-    var a=document.createElement("a");
-    a.download=fileBase()+"-paylasim.png";a.href=c.toDataURL("image/png");a.click();
-  };
-  img.src=shot;
+    g.fillStyle="#8F8B81";g.font="400 20px "+FONT_UI;g.fillText("3dkatplan.com · armagankocabas.com",PAD,1332);
+    save(c,"-paylasim");});
 }
+
+/* ---------- otomatik kayıt (yalnız bu tarayıcıda) ---------- */
+var booted=false;
+function projObj(){return{v:6,name:val("projName"),colorMode:colorMode,showArea:showArea,showFurn:showFurn,wallH:WALL_H,floors:floors};}
+function autosave(){if(!booted)return;try{localStorage.setItem("kp_proj",JSON.stringify(projObj()));}catch(e){}}
+function applyProj(d){
+  if(!d.floors||!d.floors.length||!d.floors.every(function(f){return Array.isArray(f.rooms)&&Array.isArray(f.items);}))throw 0;
+  floors=d.floors;fi=0;draft=[];sel=null;selKind=null;err("");
+  document.getElementById("projName").value=d.name||"";
+  colorMode=d.colorMode||"tip";showArea=d.showArea!==false;showFurn=d.showFurn!==false;
+  if([1.2,1.7,2.6].indexOf(d.wallH)>=0)WALL_H=d.wallH;
+  document.getElementById("multiColorChk").checked=colorMode==="oda";
+  document.getElementById("areaChk").checked=showArea;document.getElementById("furnChk").checked=showFurn;
+  zoom=1;renderWallH();renderTabs();renderLists();build3d();fit2d();
+}
+function renderWallH(){[["whLow",1.2],["whMid",1.7],["whFull",2.6]].forEach(function(q){
+  var b=document.getElementById(q[0]);b.setAttribute("aria-pressed",String(WALL_H===q[1]));
+  b.onclick=function(){WALL_H=q[1];ph=q[1]>2?.36:q[1]>1.5?.5:.66;renderWallH();build3d();};});}
 
 document.getElementById("pngBtn").onclick=exportIlan;
 document.getElementById("pngBrandBtn").onclick=exportPaylasim;
@@ -1757,10 +2148,13 @@ document.getElementById("dirIn").onchange=function(e){
     var nm=fl[i].name; if(!/\.glb$/i.test(nm))continue;
     localModels[nm.replace(/\.glb$/i,"")]=URL.createObjectURL(fl[i]); n++;
   }
-  cache={}; missing={};
-  document.getElementById("modelInfo").textContent=
-    n?(n+" model yüklendi."):"Klasörde .glb dosyası bulunamadı.";
-  err(""); renderLists(); build3d();
+  if(!n){document.getElementById("modelInfo").textContent="Klasörde .glb dosyası bulunamadı.";return;}
+  cache={};SPR={};var left=Object.keys(localModels).length,okN=0;
+  Object.keys(localModels).forEach(function(k){
+    function end(){if(--left)return;document.getElementById("modelInfo").textContent=okN+" model yüklendi, hazır eşyaların yerine geçti.";
+      err("");renderLists();build3d();draw2d();}
+    loader.load(localModels[k],function(gl){cache[k]=gl.scene;okN++;end();},undefined,end);
+  });
 };
 
 /* ---------- geri alma ---------- */
@@ -1801,7 +2195,7 @@ var TOUR=[
  {s:"#pngBrandBtn",t:"Paylaşım görseli",
   d:"1080 × 1350 dikey, oda listesi ve künyenle birlikte. WhatsApp, Instagram ve basılı broşür için."},
  {s:"#saveBtn",t:"Projeyi kaydet",
-  d:"Çalışmanı .json olarak indirir. Sonra \u0022Proje aç\u0022 ile geri yükleyip devam edersin. Tarayıcı kapanınca çalışman kaybolur, tek yedek bu."}
+  d:"Çalışmanı .json olarak indirir. Sonra \u0022Proje aç\u0022 ile geri yükleyip devam edersin. Son çalışman bu tarayıcıda saklanır; portföy arşivi için dosyayı da indir."}
 ];
 var tourI=0,tourHl=null,tourBox=null;
 function tourEnd(){
@@ -1848,7 +2242,7 @@ document.getElementById("tourStart").onclick=tourStart;
 try{ if(!localStorage.getItem("kp_tour")) setTimeout(tourStart,900); }catch(e){}
 
 window.addEventListener("resize",function(){fit2d();size3d();});
-loadBrand();
+loadBrand();renderWallH();
 
 renderTypes();init3d();renderTabs();renderLists();
 function reflow(){fit2d();size3d();}
@@ -1862,5 +2256,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(reflow).catch(
 window.addEventListener("load",reflow);
 requestAnimationFrame(function(){requestAnimationFrame(reflow);});
 setTimeout(reflow,400);
-setTimeout(reflow,1200);document.getElementById("sampleBtn").click();
+setTimeout(reflow,1200);
+(function(){
+  var d=null;try{d=JSON.parse(localStorage.getItem("kp_proj")||"null");}catch(e){}
+  try{if(!d||!d.floors.some(function(f){return f.rooms.length;}))throw 0;applyProj(d);}
+  catch(e){document.getElementById("sampleBtn").click();}
+  undoStack=[];document.getElementById("undoAllBtn").disabled=true;booted=true;
+})();
 </script>
