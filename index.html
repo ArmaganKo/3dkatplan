@@ -218,6 +218,7 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
 #tourBox .step{flex:1;font-size:12px;color:var(--soft);font-family:"IBM Plex Mono",monospace}
 #tourBox button{padding:7px 12px;font-size:13px}
 #tourStart{margin-left:auto}
+.rehber{margin:0 0 22px}.rehber h2{font-size:18px;margin:0 0 8px}.rehber ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 22px}.rehber li{margin:0}.rehber a{display:inline-block;padding:8px 0;color:var(--accent);font-weight:500}
 @media(min-width:1180px){.views{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.app{grid-template-columns:1fr}
  .panel{border-right:none;border-bottom:1px solid var(--line)}
@@ -437,6 +438,12 @@ footer.site .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--l
 </div>
 
 <article class="info">
+<nav class="rehber" aria-label="Rehberler ve örnek planlar"><h2>Rehberler ve Örnek Planlar</h2><ul>
+<li><a href="/kat-plani-cizme/">Ücretsiz kat planı çizme</a></li>
+<li><a href="/emlakcilar-icin-kat-plani/">Emlakçılar için kat planı</a></li>
+<li><a href="/2-1-ve-3-1-kat-plani-ornekleri/">2+1 ve 3+1 kat planı örnekleri</a></li>
+<li><a href="/dubleks-kat-plani-ornekleri/">Dubleks kat planı örnekleri</a></li>
+</ul></nav>
 <details class="blok" open><summary>3D Kat Planı Çıkarma Aracı</summary>
 <p>3dkatplan.com, gayrimenkul danışmanlarının ve ev sahiplerinin bir dairenin kat planını üç boyutlu olarak çıkarması için hazırlandı. Program indirmeniz, üyelik açmanız ya da ücret ödemeniz gerekmiyor. Çizim tamamen tarayıcınızın içinde gerçekleşir; ölçüleriniz hiçbir sunucuya gönderilmez.</p>
 
@@ -2248,7 +2255,7 @@ function tourStart(){
   tourShow();
 }
 document.getElementById("tourStart").onclick=tourStart;
-try{ if(!localStorage.getItem("kp_tour")) setTimeout(tourStart,900); }catch(e){}
+try{ if(!localStorage.getItem("kp_tour")&&!/[?&]ornek=/.test(location.search)) setTimeout(tourStart,900); }catch(e){}
 
 window.addEventListener("resize",function(){fit2d();size3d();});
 loadBrand();renderWallH();
@@ -2271,5 +2278,15 @@ setTimeout(reflow,1200);
   try{if(!d||!d.floors.some(function(f){return f.rooms.length;}))throw 0;applyProj(d);}
   catch(e){document.getElementById("sampleBtn").click();}
   undoStack=[];document.getElementById("undoAllBtn").disabled=true;booted=true;
+  /* örnek planlar: /?ornek=ad → ornekler/ad.json (yalnız bu siteden) */
+  var m=/[?&]ornek=([a-z0-9-]{3,40})(?:&|$)/.exec(location.search);
+  if(!m)return;
+  fetch("ornekler/"+m[1]+".json").then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(o){
+    var eski=!!d&&Array.isArray(d.floors)&&d.floors.some(function(f){return f.rooms&&f.rooms.length;});
+    pushUndo();applyProj(o);
+    var k=document.getElementById("okMsg");k.style.display="block";
+    k.textContent="Örnek plan açıldı. Ölçüleri kendi evinize göre değiştirin."+(eski?" Önceki çiziminize dönmek için \u0022Geri al\u0022a basın.":"");
+    try{history.replaceState(null,"","/");}catch(e){}
+  }).catch(function(){err("Örnek plan açılamadı. Sayfayı yenileyip yeniden deneyin.");});
 })();
 </script>
